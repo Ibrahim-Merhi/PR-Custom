@@ -14,6 +14,13 @@ DONOR_FIELDS = [
 	{"fieldname": "custom_last_activity_date", "label": "Last Activity Date", "fieldtype": "Date", "read_only": 1, "insert_after": "custom_first_relationship_date"},
 	{"fieldname": "custom_next_follow_up_date", "label": "Next Follow-up Date", "fieldtype": "Date", "read_only": 1, "insert_after": "custom_last_activity_date"},
 	{"fieldname": "custom_pr_notes", "label": "PR Notes", "fieldtype": "Small Text", "insert_after": "custom_next_follow_up_date"},
+	{"fieldname": "custom_legacy_code", "label": "Legacy Code", "fieldtype": "Data", "unique": 1, "hidden": 1, "insert_after": "custom_pr_notes"},
+	{"fieldname": "custom_english_name", "label": "English Name", "fieldtype": "Data", "insert_after": "custom_legacy_code"},
+	{"fieldname": "custom_legacy_center_code", "label": "Legacy Center Code", "fieldtype": "Data", "hidden": 1, "insert_after": "custom_english_name"},
+	{"fieldname": "custom_legacy_description", "label": "Legacy Description", "fieldtype": "Long Text", "insert_after": "custom_legacy_center_code"},
+	{"fieldname": "custom_contact_address", "label": "Contact Address", "fieldtype": "Small Text", "insert_after": "custom_legacy_description"},
+	{"fieldname": "custom_other_phones", "label": "Other Phones", "fieldtype": "Data", "insert_after": "custom_contact_address"},
+	{"fieldname": "custom_preferred_contact_method", "label": "Preferred Contact Method", "fieldtype": "Data", "insert_after": "custom_other_phones"},
 ]
 
 DONATION_FIELDS = [
