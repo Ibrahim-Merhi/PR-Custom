@@ -1,0 +1,18 @@
+{
+ "doctype":"DocType","name":"PR Representative","module":"Custom PR","autoname":"PRR-.#####","title_field":"representative_name","track_changes":1,"allow_import":1,
+ "field_order":["representative_name","english_name","arabic_name","status","legacy_code"],
+ "fields":[
+  {"fieldname":"representative_name","label":"Name","fieldtype":"Data","reqd":1,"in_list_view":1,"in_global_search":1},
+  {"fieldname":"english_name","label":"English Name","fieldtype":"Data","in_list_view":1},
+  {"fieldname":"arabic_name","label":"Arabic Name","fieldtype":"Data","in_list_view":1},
+  {"fieldname":"status","label":"Status","fieldtype":"Select","options":"Active\nInactive","default":"Active","reqd":1,"in_list_view":1,"in_standard_filter":1},
+  {"fieldname":"legacy_code","label":"Legacy Code","fieldtype":"Data","hidden":1,"unique":1}
+ ],
+ "permissions":[
+  {"role":"PR User","read":1,"select":1},
+  {"role":"PR Officer","read":1,"select":1},
+  {"role":"PR Manager","read":1,"select":1,"report":1},
+  {"role":"PR Administrator","read":1,"write":1,"create":1,"delete":1,"report":1,"export":1,"import":1},
+  {"role":"System Manager","read":1,"write":1,"create":1,"delete":1,"report":1,"export":1,"import":1}
+ ]
+}

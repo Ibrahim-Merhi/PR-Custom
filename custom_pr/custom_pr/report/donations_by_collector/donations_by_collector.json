@@ -1,0 +1,1 @@
+{"doctype":"Report","name":"Donations by Collector","module":"Custom PR","report_name":"Donations by Collector","report_type":"Script Report","ref_doctype":"Donation Entry","is_standard":"Yes","roles":[{"role":"PR Manager"},{"role":"PR Administrator"},{"role":"System Manager"}]}

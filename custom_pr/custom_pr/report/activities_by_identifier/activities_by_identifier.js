@@ -1,0 +1,1 @@
+frappe.query_reports["Activities by Identifier"] = {filters: [{fieldname:"from_date",label:__("From Date"),fieldtype:"Date"},{fieldname:"to_date",label:__("To Date"),fieldtype:"Date"},{fieldname:"identifier",label:__("Identifier"),fieldtype:"Link",options:"PR Representative"},{fieldname:"donor",label:__("Donor"),fieldtype:"Link",options:"Donor"}]};

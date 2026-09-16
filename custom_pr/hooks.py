@@ -4,6 +4,37 @@ app_publisher = "Itihad"
 app_description = "Public Relations and donor relationship management for ERPNext"
 app_email = "itihad@itihad.org"
 app_license = "gpl-3.0"
+required_apps = ["erpnext", "non_profit"]
+
+after_install = "custom_pr.install.after_install"
+after_migrate = ["custom_pr.install.after_migrate"]
+
+doctype_js = {
+	"Donor": "public/js/donor.js",
+	"Donation Entry": "public/js/donation_entry.js",
+}
+
+doc_events = {
+	"Donation Entry": {
+		"before_validate": "custom_pr.integrations.donation_entry.apply_representative_defaults",
+	},
+}
+
+permission_query_conditions = {
+	"PR Activity": "custom_pr.permissions.activity_query",
+}
+
+has_permission = {
+	"PR Activity": "custom_pr.permissions.activity_permission",
+}
+
+override_doctype_dashboards = {
+	"Donor": "custom_pr.integrations.donor_dashboard.get_dashboard_data",
+}
+
+fixtures = [
+	{"dt": "Role", "filters": [["name", "in", ["PR User", "PR Officer", "PR Manager", "PR Administrator"]]]},
+]
 # required_apps = []
 
 # Includes in <head>
@@ -226,4 +257,3 @@ app_license = "gpl-3.0"
 # default_log_clearing_doctypes = {
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
-

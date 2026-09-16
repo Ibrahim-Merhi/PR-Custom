@@ -1,0 +1,34 @@
+Public Relations,العلاقات العامة
+Donor,المتبرع
+Individual,فرد
+Organization,مؤسسة
+Identifier,معرّف
+Collector,مندوب
+Representatives,المعرّفون والمندوبون
+PR Representative,المعرّفون والمندوبون
+PR Activity,نشاط العلاقات العامة
+PR Interest,اهتمام المتبرع
+Visit,زيارة
+Call,اتصال
+Meeting,اجتماع
+Interest,اهتمام
+Donation,تبرع
+Follow-up,متابعة
+Project,مشروع
+Priority,الأولوية
+English Name,الاسم بالإنجليزية
+Arabic Name,الاسم بالعربية
+Status,الحالة
+Active,نشط
+Inactive,غير نشط
+High,عالية
+Medium,متوسطة
+Low,منخفضة
+Public,عام
+Internal,داخلي
+Confidential,سري
+Restricted,مقيّد
+Donations by Identifier,التبرعات حسب المعرّف
+Donations by Collector,التبرعات حسب المندوب
+Activities by Identifier,الأنشطة حسب المعرّف
+Activities by Collector,الأنشطة حسب المندوب

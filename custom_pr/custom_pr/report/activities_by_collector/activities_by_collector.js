@@ -1,0 +1,1 @@
+frappe.query_reports["Activities by Collector"] = {filters: [{fieldname:"from_date",label:__("From Date"),fieldtype:"Date"},{fieldname:"to_date",label:__("To Date"),fieldtype:"Date"},{fieldname:"collector",label:__("Collector"),fieldtype:"Link",options:"PR Representative"},{fieldname:"donor",label:__("Donor"),fieldtype:"Link",options:"Donor"}]};
