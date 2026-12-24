@@ -25,8 +25,5 @@ class PRInterest(Document):
 	def on_update(self):
 		sync_follow_up(self)
 
-	def on_cancel(self):
-		sync_follow_up(self)
-
-	def on_trash(self):
-		sync_follow_up(self)
+	def after_delete(self):
+		sync_follow_up(self, deleted=True)

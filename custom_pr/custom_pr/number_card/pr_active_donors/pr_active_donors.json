@@ -1,0 +1,12 @@
+{
+ "doctype": "Number Card",
+ "name": "PR Active Donors",
+ "label": "PR Active Donors",
+ "document_type": "Donor",
+ "is_standard": 1,
+ "is_public": 1,
+ "module": "Custom PR",
+ "function": "Count",
+ "type": "Document Type",
+ "filters_json": "[[\"Donor\", \"custom_relationship_status\", \"=\", \"Active\", false]]"
+}

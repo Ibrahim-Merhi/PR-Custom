@@ -1,0 +1,132 @@
+from importlib import import_module
+
+import frappe
+from frappe.tests.utils import FrappeTestCase
+from frappe.utils import today
+
+from custom_pr.api.donor import get_donor_360
+from custom_pr.reporting import aggregate, execute_view
+
+
+class TestPR(FrappeTestCase):
+	def test_access_and_shared_donor(self):
+		self.addCleanup(frappe.set_user, "Administrator")
+		if not frappe.db.exists("Donor Type", "Individual"):
+			frappe.get_doc(dict(doctype="Donor Type", donor_type="Individual")).insert()
+		for role in ("PR User", "PR Director"):
+			frappe.get_doc(dict(doctype="User", email=role.split()[1].lower()+"@pr.example.org",
+				first_name=role, send_welcome_email=0, roles=[dict(role=role)])).insert()
+		user = "user@pr.example.org"
+		director = "director@pr.example.org"
+		settings = frappe.get_single("PR Settings")
+		settings.append("state_access", dict(user=user, relationship_status="Active"))
+		settings.save()
+		rep = frappe.get_doc(dict(doctype="PR Representative", representative_name="أحمد", status="Active")).insert()
+		donors = []
+		for actor, state in [(director, "Active"), ("Administrator", "Prospect")]:
+			frappe.set_user(actor)
+			d = frappe.get_doc(dict(doctype="Donor", professional_title="Engineer", donor_name="Test "+state, donor_type="Individual",
+				email=state.lower()+"@pr.example.org", custom_relationship_status=state, custom_identifier=rep.name)).insert()
+			donors.append(d.name)
+			self.assertEqual(get_donor_360(d.name)["profile"]["donor_name"], d.donor_name)
+		frappe.set_user(director)
+		self.assertTrue(set(donors).issubset(frappe.get_list("Donor", pluck="name")))
+		for clearance in ("Internal", "Restricted"):
+			a = frappe.get_doc(dict(doctype="PR Activity", donor=donors[0], activity_date=today(), activity_type="Visit",
+				subject="Test", clearance_level=clearance, follow_up_required=1, follow_up_date=today(),
+				follow_up_assigned_to=director)).insert()
+			self.assertEqual(a.identifier, rep.name)
+			a.save()
+			self.assertEqual(frappe.db.count("ToDo", dict(reference_type=a.doctype, reference_name=a.name)), 1)
+		task = frappe.get_doc("ToDo", {"reference_type": a.doctype, "reference_name": a.name})
+		task.status = "Closed"
+		task.save()
+		self.assertEqual(a.reload().follow_up_status, "Completed")
+		frappe.set_user("Administrator")
+		projects = []
+		for n in (1, 2):
+			# Minimal project fixtures avoid setting up an unrelated chart of accounts.
+			project = frappe.get_doc(dict(doctype="Project", name=f"PR-TEST-{n}", project_name=f"PR-TEST-{n}"))
+			project.db_insert()
+			projects.append(dict(project=project.name, currency="USD", estimated_amount=n))
+		frappe.set_user(director)
+		interest = frappe.get_doc(dict(doctype="PR Interest", donor=donors[0], date=today(), projects=projects)).insert()
+		self.assertEqual(len(execute_view("interest", "project", {"donor": donors[0]})[1]), 2)
+		d = frappe.get_doc("Donor", donors[0])
+		d.custom_identifier = None
+		d.professional_title = "Updated"
+		d.save()
+		self.assertEqual(a.reload().identifier, rep.name)
+		self.assertEqual(interest.reload().identifier, rep.name)
+		frappe.set_user(user)
+		self.assertEqual(set(donors) & set(frappe.get_list("Donor", pluck="name")), {donors[0]})
+		self.assertFalse(frappe.has_permission("Donor", doc=donors[1]))
+		self.assertFalse(frappe.has_permission("PR Activity", doc=a.name))
+		self.assertRaises(frappe.PermissionError, get_donor_360, donors[1])
+		result = get_donor_360(donors[0])
+		self.assertEqual(result["profile"]["professional_title"], "Updated")
+		self.assertEqual(result["summary"]["activity_count"], 1)
+		self.assertNotIn("donations_by_currency", result["summary"])
+		self.assertRaises(frappe.PermissionError, execute_view, "donation", "month")
+		self.assertEqual(len(execute_view("activity", "donor", {"donor": donors[0]})[1]), 1)
+		frappe.set_user("Administrator")
+		settings.state_access = []
+		settings.save()
+		frappe.set_user(user)
+		self.assertFalse(frappe.get_list("Donor"))
+		self.assertFalse(frappe.get_list("PR Activity"))
+		self.assertFalse(frappe.get_list("PR Interest"))
+
+		frappe.set_user("Administrator")
+		state = frappe.get_doc(dict(doctype="State", state_name="PR Example")).insert()
+		frappe.db.set_value("Donor", donors[1], "custom_state", state.name)
+		settings.access_basis = "State"
+		settings.append("state_access", dict(user=user, state=state.name))
+		settings.save()
+		frappe.set_user(user)
+		self.assertEqual(set(donors) & set(frappe.get_list("Donor", pluck="name")), {donors[1]})
+		self.assertRaises(frappe.PermissionError, get_donor_360, donors[0])
+		self.assertEqual(get_donor_360(donors[1])["profile"]["name"], donors[1])
+
+	def test_reports(self):
+		reports = frappe.get_all("Report", filters={"module": "Custom PR"}, pluck="name")
+		self.assertEqual(len(reports), 30)
+		for name in reports:
+			with self.subTest(name=name):
+				key = frappe.scrub(name)
+				columns, rows, *_ = import_module(f"custom_pr.custom_pr.report.{key}.{key}").execute()
+				self.assertTrue(columns)
+
+	def test_migration(self):
+		from tempfile import TemporaryDirectory
+		from unittest.mock import patch
+		from custom_pr.patches.v1_0.migrate_donor_representatives import execute
+
+		if not frappe.get_meta("Donor").has_field("reference_name"):
+			self.skipTest("Legacy reference field absent")
+		ids = []
+		for idx, label in enumerate(("Example Unique", "Ambiguous", "Ambiguous")):
+			doc = frappe.get_doc(dict(doctype="Donor", donor_name=f"PR Migration {idx}",
+				professional_title="Engineer", email=f"test{idx}@pr.example.org", reference_name=label))
+			doc.insert()
+			ids.append(doc.name)
+		with TemporaryDirectory() as folder, patch("frappe.get_site_path", return_value=folder):
+			self.assertGreaterEqual(execute(dry_run=True)["proposed_links"], 1)
+			self.assertFalse(frappe.db.get_value("Donor", ids[0], "custom_identifier"))
+			self.assertGreaterEqual(execute()["identifier_links_migrated"], 1)
+			self.assertTrue(frappe.db.get_value("Donor", ids[0], "custom_identifier"))
+			self.assertFalse(frappe.db.get_value("Donor", ids[1], "custom_identifier"))
+			self.assertEqual(execute()["identifier_links_migrated"], 0)
+
+	def test_cards(self):
+		from frappe.desk.doctype.number_card.number_card import get_result
+		ws = frappe.get_doc("Workspace", "Custom PR")
+		self.assertEqual(len(ws.number_cards), 11)
+		for card in ws.number_cards:
+			doc = frappe.get_doc("Number Card", card.number_card_name)
+			self.assertGreaterEqual(get_result(doc.as_dict(), doc.filters_json), 0)
+
+	def test_currency_groups(self):
+		rows = [frappe._dict(name="D1", currency=c, donation_amount=a) for c, a in [("USD", 10), ("USD", 12), ("LBP", 100)]]
+		totals = aggregate(rows, ["currency"], True)
+		self.assertEqual([(r.record_count, r.donation_amount) for r in totals], [(1, 22), (1, 100)])

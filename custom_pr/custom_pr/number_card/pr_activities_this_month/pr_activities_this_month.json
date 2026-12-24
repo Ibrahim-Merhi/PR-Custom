@@ -1,0 +1,12 @@
+{
+ "doctype": "Number Card",
+ "name": "PR Activities This Month",
+ "label": "PR Activities This Month",
+ "document_type": "PR Activity",
+ "is_standard": 1,
+ "is_public": 1,
+ "module": "Custom PR",
+ "function": "Count",
+ "type": "Document Type",
+ "filters_json": "[[\"PR Activity\", \"activity_date\", \"Timespan\", \"this month\", false], [\"PR Activity\", \"status\", \"!=\", \"Cancelled\", false]]"
+}

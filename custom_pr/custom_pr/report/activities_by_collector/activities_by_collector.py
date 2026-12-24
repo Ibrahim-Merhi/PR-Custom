@@ -1,5 +1,5 @@
-from custom_pr.reporting import activity_summary
+from custom_pr.reporting import execute_view
 
 
 def execute(filters=None):
-	return activity_summary(filters, "collector")
+	return execute_view("activity", "collector", filters)

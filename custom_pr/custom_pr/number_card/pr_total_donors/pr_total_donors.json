@@ -1,0 +1,12 @@
+{
+ "doctype": "Number Card",
+ "name": "PR Total Donors",
+ "label": "PR Total Donors",
+ "document_type": "Donor",
+ "is_standard": 1,
+ "is_public": 1,
+ "module": "Custom PR",
+ "function": "Count",
+ "type": "Document Type",
+ "filters_json": "[]"
+}

@@ -1,3 +1,5 @@
+from collections import Counter
+
 import json
 import os
 
@@ -14,10 +16,9 @@ def _representative(value, cache, counters):
 		return None
 	if cleaned in cache:
 		return cache[cleaned]
-	existing = frappe.db.get_value("PR Representative", {"representative_name": cleaned}, "name")
+	existing = frappe.get_all("PR Representative", filters={"representative_name": cleaned}, pluck="name", limit_page_length=2)
 	if existing:
-		cache[cleaned] = existing
-		return existing
+		raise ValueError("Existing name requires review")
 	doc = frappe.get_doc({"doctype": "PR Representative", "representative_name": cleaned, "status": "Active"})
 	doc.insert(ignore_permissions=True)
 	cache[cleaned] = doc.name
@@ -25,7 +26,10 @@ def _representative(value, cache, counters):
 	return doc.name
 
 
-def execute():
+def execute(dry_run=False):
+	from frappe.utils import cint
+
+	dry_run = cint(dry_run)
 	if not frappe.db.exists("DocType", "Donor") or not frappe.db.exists("DocType", "PR Representative"):
 		return
 	meta = frappe.get_meta("Donor")
@@ -34,6 +38,7 @@ def execute():
 	fields = ["name", "custom_identifier", "custom_collector"] + [f for f in (collector_field, identifier_field, "reference") if f and meta.has_field(f)]
 	donors = frappe.get_all("Donor", fields=fields, limit_page_length=0)
 	stats = {"donors_inspected": len(donors), "collector_values_found": 0, "identifier_values_found": 0, "representatives_created": 0, "collector_links_migrated": 0, "identifier_links_migrated": 0, "unmapped_collector_values": [], "unmapped_identifier_values": []}
+	frequencies = Counter(_clean(d.get(f)) for d in donors for f in (collector_field, identifier_field) if f)
 	cache = {}
 	for donor in donors:
 		for source, target, found_key, migrated_key, unmapped_key in (
@@ -46,15 +51,24 @@ def execute():
 			stats[found_key] += 1
 			if donor.get(target):
 				continue
+			if frequencies[_clean(value)] > 1:
+				stats[unmapped_key].append({"donor": donor.name, "value": value, "reason": "repeated name"})
+				continue
+			if dry_run:
+				if frappe.db.exists("PR Representative", {"representative_name": _clean(value)}):
+					stats[unmapped_key].append({"donor": donor.name, "value": value, "reason": "existing name"})
+				else:
+					stats["proposed_links"] = stats.get("proposed_links", 0) + 1
+				continue
 			try:
 				representative = _representative(value, cache, stats)
 				frappe.db.set_value("Donor", donor.name, target, representative, update_modified=False)
 				stats[migrated_key] += 1
-			except Exception:
+			except (ValueError, frappe.ValidationError):
 				stats[unmapped_key].append({"donor": donor.name, "value": value})
 	log_dir = frappe.get_site_path("private", "files", "custom_pr_migration")
 	os.makedirs(log_dir, exist_ok=True)
-	path = os.path.join(log_dir, "donor_representatives.json")
+	path = os.path.join(log_dir, "preview.json" if dry_run else "donor_representatives.json")
 	with open(path, "w", encoding="utf-8") as handle:
 		json.dump(stats, handle, ensure_ascii=False, indent=2, default=str)
-	frappe.logger("custom_pr").info("Donor representative migration: %s", stats)
+	return stats

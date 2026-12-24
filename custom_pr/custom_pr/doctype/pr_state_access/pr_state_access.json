@@ -1,0 +1,37 @@
+{
+ "doctype": "DocType",
+ "name": "PR State Access",
+ "module": "Custom PR",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "user",
+  "relationship_status",
+  "state"
+ ],
+ "fields": [
+  {
+   "fieldname": "user",
+   "label": "User",
+   "fieldtype": "Link",
+   "options": "User",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "relationship_status",
+   "label": "Relationship Status",
+   "fieldtype": "Select",
+   "options": "\nProspect\nActive\nGood\nAt Risk\nInactive",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "state",
+   "label": "State",
+   "fieldtype": "Link",
+   "options": "State",
+   "in_list_view": 1
+  }
+ ]
+}

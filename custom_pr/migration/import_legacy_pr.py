@@ -32,13 +32,10 @@ def _representatives(path, dry_run, report):
 			continue
 		seen_codes.add(code)
 		existing = frappe.db.get_value("PR Representative", {"legacy_code": code}, "name")
-		if not existing:
-			# Exact-only fallback links representatives created by the earlier donor migration.
-			for candidate in (row["Name (ع)"], row["Name (E)"]):
-				if candidate:
-					existing = frappe.db.get_value("PR Representative", {"representative_name": candidate}, "name")
-					if existing:
-						break
+		if not existing and any(frappe.db.exists("PR Representative", {"representative_name": v})
+				for v in (row["Name (ع)"], row["Name (E)"]) if v):
+			report["identifier_errors"].append({"code": code, "reason": "review matching name"})
+			continue
 		values = {
 			"representative_name": row["Name (ع)"] or row["Name (E)"] or code,
 			"english_name": row["Name (E)"], "arabic_name": row["Name (ع)"],
@@ -72,14 +69,9 @@ def _donors(path, donor_type, dry_run, report):
 		# never collapse them merely because their display names match.
 		name = f"{base_name} [{code}]" if name_counts[base_name] > 1 else base_name
 		existing = frappe.db.get_value("Donor", {"custom_legacy_code": code}, "name")
-		if not existing and name_counts[base_name] == 1:
-			# Exact name only. Never merge on phone/email because shared values exist in legacy data.
-			existing = frappe.db.get_value("Donor", {"donor_name": name}, "name")
-			if existing:
-				existing_code = frappe.db.get_value("Donor", existing, "custom_legacy_code")
-				if existing_code and existing_code != code:
-					existing = None
-					name = f"{base_name} [{code}]"
+		if not existing and frappe.db.exists("Donor", {"donor_name": name}):
+			report["donor_errors"].append({"code": code, "reason": "review matching name"})
+			continue
 		identifier = None
 		identifier_code = row.get("Primary Identifier - Code")
 		if identifier_code:
@@ -93,7 +85,7 @@ def _donors(path, donor_type, dry_run, report):
 			"custom_arabic_name": row["Name (ع)"], "custom_legacy_center_code": row.get("Center - Code"),
 			"custom_legacy_description": row.get("Description (ع)") or row.get("Description (E)"),
 			"email": row.get("Contact Email") or None,
-			"custom_phone_numper": row.get("Contact Mobile (Normalized)") or row.get("Contact Mobile") or None,
+			"custom_mobile": row.get("Contact Mobile (Normalized)") or row.get("Contact Mobile") or None,
 			"custom_contact_address": row.get("Contact Address") or row.get("Home Address"),
 			"custom_other_phones": row.get("Other Phones"), "custom_identifier": identifier,
 		}
@@ -112,15 +104,15 @@ def _donors(path, donor_type, dry_run, report):
 			report["donors_created"] += 1
 
 
-@frappe.whitelist()
-def import_files(identifier_path, individuals_path, organizations_path=None, dry_run=1):
+def import_files(identifier_path, individuals_path, organizations_path=None, dry_run=1, individual_type="Individual", organization_type="Organization"):
+	frappe.only_for("System Manager")
 	dry_run = cint(dry_run)
 	report = {key: 0 for key in ("identifiers_to_create", "identifiers_to_update", "identifiers_created", "identifiers_updated", "donors_to_create", "donors_to_update", "donors_created", "donors_updated")}
 	report.update({"identifier_errors": [], "donor_errors": [], "unmapped_identifier_codes": {}, "dry_run": bool(dry_run)})
 	_representatives(identifier_path, dry_run, report)
-	_donors(individuals_path, "افراد", dry_run, report)
+	_donors(individuals_path, individual_type, dry_run, report)
 	if organizations_path:
-		_donors(organizations_path, "مؤسسة / شركة", dry_run, report)
+		_donors(organizations_path, organization_type, dry_run, report)
 	if not dry_run:
 		frappe.db.commit()
 	log_dir = frappe.get_site_path("private", "files", "custom_pr_migration")

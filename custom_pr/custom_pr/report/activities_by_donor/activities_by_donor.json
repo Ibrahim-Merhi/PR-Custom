@@ -1,0 +1,29 @@
+{
+ "doctype": "Report",
+ "name": "Activities by Donor",
+ "module": "Custom PR",
+ "report_name": "Activities by Donor",
+ "report_type": "Script Report",
+ "ref_doctype": "PR Activity",
+ "is_standard": "Yes",
+ "roles": [
+  {
+   "role": "PR User"
+  },
+  {
+   "role": "PR Officer"
+  },
+  {
+   "role": "PR Manager"
+  },
+  {
+   "role": "PR Administrator"
+  },
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "PR Director"
+  }
+ ]
+}

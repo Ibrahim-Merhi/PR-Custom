@@ -1,0 +1,12 @@
+{
+ "doctype": "Number Card",
+ "name": "PR Open Interests",
+ "label": "PR Open Interests",
+ "document_type": "PR Interest",
+ "is_standard": 1,
+ "is_public": 1,
+ "module": "Custom PR",
+ "function": "Count",
+ "type": "Document Type",
+ "filters_json": "[[\"PR Interest\", \"status\", \"in\", [\"Open\", \"Active\"], false]]"
+}

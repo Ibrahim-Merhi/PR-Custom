@@ -1,5 +1,5 @@
-from custom_pr.reporting import donation_snapshot_report
+from custom_pr.reporting import execute_view
 
 
 def execute(filters=None):
-	return donation_snapshot_report(filters, "pr_collector")
+	return execute_view("donation", "collector", filters)

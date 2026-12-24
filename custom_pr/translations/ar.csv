@@ -32,3 +32,156 @@ Donations by Identifier,التبرعات حسب المعرّف
 Donations by Collector,التبرعات حسب المندوب
 Activities by Identifier,الأنشطة حسب المعرّف
 Activities by Collector,الأنشطة حسب المندوب
+Donor Reports,تقارير المتبرعين
+PR Donor Directory,دليل المتبرعين
+Donor Summary,ملخص المتبرع
+Donor Engagement,متابعة علاقات المتبرعين
+Donors Without Recent Activity,المتبرعون دون متابعة حديثة
+Donors Without Donations,المتبرعون دون تبرعات
+Donation Reports,تقارير التبرعات
+Donations by Donor,التبرعات حسب المتبرع
+PR Donor Donation History,سجل تبرعات المتبرع في العلاقات العامة
+Donations by Project,التبرعات حسب المشروع
+Donations by Center,التبرعات حسب المركز
+Monthly Donation Summary,ملخص التبرعات الشهري
+Activity Reports,تقارير الأنشطة
+Activities by Donor,الأنشطة حسب المتبرع
+Activities by Individual,الأنشطة حسب الأفراد
+Activities by Organization,الأنشطة حسب المؤسسات
+Activities by Employee,الأنشطة حسب الموظف
+Activities by Type,الأنشطة حسب النوع
+Monthly Activity Summary,ملخص الأنشطة الشهري
+Interest Reports,تقارير الاهتمامات
+Interests by Donor,الاهتمامات حسب المتبرع
+Interests by Project,الاهتمامات حسب المشروع
+Interests by Identifier,الاهتمامات حسب المعرّف
+Interests by Collector,الاهتمامات حسب المندوب
+Open Interests,الاهتمامات المفتوحة
+Representative Performance,ملخص أداء المعرّفين والمندوبين
+Follow-ups,المتابعات
+My Follow-ups,متابعاتي
+Upcoming Follow-ups,المتابعات القادمة
+Overdue Follow-ups,المتابعات المتأخرة
+Completed Follow-ups,المتابعات المنجزة
+Custom PR,العلاقات العامة
+PR User,مستخدم العلاقات العامة
+PR Director,مدير العلاقات العامة
+PR Settings,إعدادات العلاقات العامة
+PR State Access,صلاحيات حالات المتبرعين
+Donor State Access,صلاحيات حالات المتبرعين
+Donor Access By,تحديد صلاحية الوصول للمتبرعين حسب
+State,المحافظة
+Relationship Status,حالة العلاقة
+Relationship Owner,مسؤول العلاقة
+Relationship Type,نوع العلاقة
+PR Relationship,علاقة المتبرع
+PR Relationship Snapshot,بيانات العلاقة عند تسجيل التبرع
+PR Notes,ملاحظات العلاقات العامة
+PR Collector,مندوب العلاقات العامة
+Donor 360,ملف المتبرع الشامل
+Timeline,التسلسل الزمني
+Donors,المتبرعون
+PR Activities,أنشطة العلاقات العامة
+PR Interests,اهتمامات المتبرعين
+Operations,العمليات
+Administration,الإدارة
+Donation Entries,قيود التبرعات
+Donation Entry,قيد التبرع
+Done By,منفّذ النشاط
+Completed,منجز
+Cancelled,ملغى
+Overdue,متأخر
+At Risk,معرض للخطر
+Prospect,محتمل
+Good,جيد
+Converted,تم التحويل
+Open,مفتوح
+Closed,مغلق
+Event,فعالية
+Letter,مراسلة
+WhatsApp,واتساب
+Other,أخرى
+Activity Type,نوع النشاط
+Activity Description,وصف النشاط
+Responsible Employee,الموظف المسؤول
+Responsible User,المستخدم المسؤول
+Operation Region,منطقة العمل
+Follow-up Required,تتطلب متابعة
+Follow-up Date,تاريخ المتابعة
+Follow-up Time,وقت المتابعة
+Follow-up Status,حالة المتابعة
+PR Follow-up,متابعة العلاقات العامة
+Clearance Level,مستوى السرية
+Default Clearance Level,مستوى السرية الافتراضي
+Allow Transaction Identifier Override,السماح بتغيير المعرّف في المعاملة
+Allow Transaction Collector Override,السماح بتغيير المندوب في المعاملة
+Enable Follow-up Notifications,تفعيل إشعارات المتابعة
+Reminder Lead Days,عدد الأيام قبل التذكير
+Contact Person,جهة الاتصال
+Center / Branch,المركز / الفرع
+First Relationship Date,تاريخ بداية العلاقة
+Last Activity Date,تاريخ آخر نشاط
+Next Follow-up Date,تاريخ المتابعة القادمة
+Next Follow Up,المتابعة القادمة
+Next Follow-up,المتابعة القادمة
+Follow Up Date,تاريخ المتابعة
+Follow Up Status,حالة المتابعة
+Follow Up Assigned To,المكلف بالمتابعة
+Donor Type,نوع المتبرع
+Donor Name,اسم المتبرع
+Donation Count,عدد التبرعات
+Donation Amount,قيمة التبرع
+Last Donation Date,تاريخ آخر تبرع
+Activity Count,عدد الأنشطة
+Record Count,عدد السجلات
+Interest Count,عدد الاهتمامات
+Last Activity,آخر نشاط
+Calls,الاتصالات
+Visits,الزيارات
+Meetings,الاجتماعات
+Projects Supported,المشاريع المدعومة
+Estimated Amount,المبلغ المتوقع
+PR Interest Project,مشروع محل اهتمام المتبرع
+Representative,المعرّف أو المندوب
+Metric,المؤشر
+Not Recorded,غير مسجل
+Legacy Code,الرمز السابق
+Legacy Reference,المرجع السابق
+Legacy Center Code,رمز المركز السابق
+Legacy Description,الوصف السابق
+Contact Address,عنوان التواصل
+Other Phones,هواتف أخرى
+Preferred Contact Method,وسيلة التواصل المفضلة
+Preferred Language,اللغة المفضلة
+Registration Number,رقم التسجيل
+Work Details,تفاصيل العمل
+Workplace,مكان العمل
+Organization Type,نوع المؤسسة
+Primary Contact,جهة الاتصال الرئيسية
+Phone Numper,رقم الهاتف
+Recommendations,التوصيات
+Outcome,النتيجة
+PR Total Donors,إجمالي المتبرعين
+PR Active Donors,المتبرعون النشطون
+PR Individual Donors,المتبرعون الأفراد
+PR Organization Donors,المؤسسات المتبرعة
+PR New Donors This Month,المتبرعون الجدد هذا الشهر
+PR Activities This Month,أنشطة هذا الشهر
+PR Visits This Month,زيارات هذا الشهر
+PR Calls This Month,اتصالات هذا الشهر
+PR Open Interests,الاهتمامات المفتوحة
+PR Activity Follow-ups Today,متابعات الأنشطة اليوم
+PR Interest Follow-ups Today,متابعات الاهتمامات اليوم
+Assign the follow-up to a user.,يجب تحديد مستخدم مسؤول عن المتابعة.
+Only PR management can confirm conversion.,يقتصر تأكيد التحويل على إدارة العلاقات العامة.
+Accounting report access required.,يلزم الحصول على صلاحية تقارير المحاسبة.
+A PR follow-up cannot be moved to another record.,لا يمكن نقل المتابعة إلى سجل آخر.
+Row {0} needs a unique user and access value.,يجب تحديد مستخدم وقيمة وصول دون تكرار في الصف {0}.
+Follow-up Date is required when follow-up is required.,يجب تحديد تاريخ المتابعة عند طلبها.
+Add at least one project.,أضف مشروعًا واحدًا على الأقل.
+Project {0} is listed more than once.,المشروع {0} مكرر.
+Estimated Amount cannot be negative.,لا يجوز أن يكون المبلغ المتوقع سالبًا.
+Name is required.,الاسم مطلوب.
+A representative with this exact name already exists: {0},يوجد معرّف أو مندوب بهذا الاسم بالفعل ـ {0}
+PR attachments must be private.,يجب أن تكون مرفقات العلاقات العامة خاصة.
+Use PR Settings to grant donor access.,استخدم إعدادات العلاقات العامة لمنح صلاحية الوصول إلى المتبرعين.

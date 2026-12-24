@@ -15,17 +15,6 @@ class PRActivity(Document):
 
 	def on_update(self):
 		sync_follow_up(self)
-		self.update_donor_dates()
 
-	def on_cancel(self):
-		sync_follow_up(self)
-		self.update_donor_dates()
-
-	def on_trash(self):
-		sync_follow_up(self)
-
-	def update_donor_dates(self):
-		latest = frappe.db.get_value("PR Activity", {"donor": self.donor, "status": "Completed", "name": ["!=", self.name] if self.status != "Completed" else ["!=", ""]}, "max(activity_date)")
-		if self.status == "Completed" and (not latest or self.activity_date > latest):
-			latest = self.activity_date
-		frappe.db.set_value("Donor", self.donor, "custom_last_activity_date", latest, update_modified=False)
+	def after_delete(self):
+		sync_follow_up(self, deleted=True)

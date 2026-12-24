@@ -1,9 +1,22 @@
 frappe.ui.form.on("PR Activity", {
-	donor(frm) {
-		if (!frm.doc.donor || (frm.doc.identifier && frm.doc.collector)) return;
-		frappe.db.get_value("Donor", frm.doc.donor, ["custom_identifier", "custom_collector"]).then(({message}) => {
-			if (!frm.doc.identifier) frm.set_value("identifier", message.custom_identifier);
-			if (!frm.doc.collector) frm.set_value("collector", message.custom_collector);
-		});
+	setup(frm) {
+		for (const field of ["identifier", "collector"]) {
+			frm.set_query(field, () => ({filters: {status: "Active"}}));
+		}
+	},
+	async donor(frm) {
+		if (!frm.is_new()) return;
+		const donor = frm.doc.donor;
+		const fields = ["identifier", "collector"];
+		if (frm._pr_donor && frm._pr_donor !== donor) {
+			await frm.set_value({identifier: null, collector: null});
+		}
+		frm._pr_donor = donor;
+		if (!donor) return;
+		const {message} = await frappe.db.get_value("Donor", donor, ["custom_identifier", "custom_collector"]);
+		if (!message || frm.doc.donor !== donor || !frm.is_new()) return;
+		for (const field of fields) {
+			if (!frm.doc[field]) frm.set_value(field, message["custom_" + field.replace(/^pr_/, "")]);
+		}
 	}
 });

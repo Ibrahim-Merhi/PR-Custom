@@ -1,0 +1,29 @@
+{
+ "doctype": "Report",
+ "name": "Interests by Collector",
+ "module": "Custom PR",
+ "report_name": "Interests by Collector",
+ "report_type": "Script Report",
+ "ref_doctype": "PR Interest",
+ "is_standard": "Yes",
+ "roles": [
+  {
+   "role": "PR User"
+  },
+  {
+   "role": "PR Officer"
+  },
+  {
+   "role": "PR Manager"
+  },
+  {
+   "role": "PR Administrator"
+  },
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "PR Director"
+  }
+ ]
+}

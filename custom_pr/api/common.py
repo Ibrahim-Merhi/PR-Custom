@@ -1,35 +1,64 @@
 import frappe
+from frappe import _
 
 
-def default_representatives(doc):
-	if not doc.donor or (doc.identifier and doc.collector):
+def default_representatives(doc, prefix=""):
+	if not doc.is_new() or not doc.donor:
 		return
-	values = frappe.db.get_value("Donor", doc.donor, ["custom_identifier", "custom_collector"], as_dict=True) or {}
-	if not doc.identifier:
-		doc.identifier = values.get("custom_identifier")
-	if not doc.collector:
-		doc.collector = values.get("custom_collector")
+	# None means unspecified. An explicit empty string means leave blank.
+	missing = [key for key in ("identifier", "collector") if getattr(doc, prefix + key) is None]
+	if missing:
+		values = frappe.db.get_value("Donor", doc.donor, ["custom_identifier", "custom_collector"], as_dict=True) or {}
+		for key in missing:
+			setattr(doc, prefix + key, values.get("custom_" + key))
 
 
-def sync_follow_up(doc):
+def refresh_dates(donor):
+	dates = []
+	for dt in ("PR Activity", "PR Interest"):
+		date = frappe.db.get_value(dt, {"donor": donor, "follow_up_required": 1,
+			"follow_up_status": "Open", "status": ["not in", ["Cancelled", "Closed", "Converted"]]}, "min(follow_up_date)")
+		if date:
+			dates.append(date)
+	latest = frappe.db.get_value("PR Activity", {"donor": donor, "status": "Completed"}, "max(activity_date)")
+	frappe.db.set_value("Donor", donor, {"custom_last_activity_date": latest,
+		"custom_next_follow_up_date": min(dates, default=None)}, update_modified=False)
+
+
+def sync_follow_up(doc, deleted=False):
 	filters = {"reference_type": doc.doctype, "reference_name": doc.name, "custom_pr_follow_up": 1}
 	existing = frappe.db.get_value("ToDo", filters, "name")
-	active = bool(doc.follow_up_required and doc.follow_up_date and doc.status not in ("Cancelled", "Closed", "Converted"))
-	if not active:
-		if existing:
-			frappe.db.set_value("ToDo", existing, "status", "Closed")
-		return
+	active = not deleted and doc.follow_up_required and doc.follow_up_date and doc.status not in ("Cancelled", "Closed", "Converted")
+	status = {"Completed": "Closed", "Cancelled": "Cancelled"}.get(doc.follow_up_status, "Open") if active else "Cancelled"
 	values = {
 		"allocated_to": doc.follow_up_assigned_to or doc.owner,
 		"date": doc.follow_up_date,
-		"description": f"{doc.doctype}: {doc.get('subject') or doc.donor}",
-		"status": "Open",
+		"description": _("PR Follow-up"),
+		"status": status,
 	}
 	if existing:
 		frappe.db.set_value("ToDo", existing, values)
-	else:
-		todo = frappe.get_doc({"doctype": "ToDo", "reference_type": doc.doctype, "reference_name": doc.name, **values})
-		todo.insert(ignore_permissions=True)
-		# Marker custom field is installed with the app; tolerate old schemas during tests.
-		if frappe.get_meta("ToDo").has_field("custom_pr_follow_up"):
-			frappe.db.set_value("ToDo", todo.name, "custom_pr_follow_up", 1)
+		if not deleted:
+			frappe.get_doc("ToDo", existing).update_in_reference()
+	elif status == "Open":
+		frappe.get_doc({"doctype": "ToDo", **filters, **values}).insert(ignore_permissions=True)
+	refresh_dates(doc.donor)
+	old = doc.get_doc_before_save()
+	if old and old.donor != doc.donor:
+		refresh_dates(old.donor)
+
+
+def update_from_task(doc, method=None):
+	old = doc.get_doc_before_save()
+	if not old or not old.get("custom_pr_follow_up") or old.reference_type not in ("PR Activity", "PR Interest"):
+		return
+	if (old.reference_type, old.reference_name) != (doc.reference_type, doc.reference_name):
+		frappe.throw(_("A PR follow-up cannot be moved to another record."))
+	if not any(doc.has_value_changed(k) for k in ("status", "date", "allocated_to")):
+		return
+	source = frappe.get_doc(old.reference_type, old.reference_name)
+	source.check_permission("write")
+	source.follow_up_status = {"Open": "Open", "Closed": "Completed", "Cancelled": "Cancelled"}[doc.status]
+	source.follow_up_date = doc.date
+	source.follow_up_assigned_to = doc.allocated_to
+	source.save()

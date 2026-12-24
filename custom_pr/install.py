@@ -7,13 +7,13 @@ DONOR_FIELDS = [
 	{"fieldname": "custom_arabic_name", "label": "Arabic Name", "fieldtype": "Data", "insert_after": "custom_pr_section", "translatable": 1},
 	{"fieldname": "custom_identifier", "label": "Identifier", "fieldtype": "Link", "options": "PR Representative", "insert_after": "custom_arabic_name", "in_standard_filter": 1},
 	{"fieldname": "custom_collector", "label": "Collector", "fieldtype": "Link", "options": "PR Representative", "insert_after": "custom_identifier", "in_standard_filter": 1},
-	{"fieldname": "custom_relationship_status", "label": "Relationship Status", "fieldtype": "Select", "options": "Prospect\nActive\nGood\nAt Risk\nInactive", "insert_after": "custom_collector"},
+	{"fieldname": "custom_relationship_status", "label": "Relationship Status", "search_index": 1, "fieldtype": "Select", "options": "Prospect\nActive\nGood\nAt Risk\nInactive", "insert_after": "custom_collector"},
 	{"fieldname": "custom_relationship_owner", "label": "Relationship Owner", "fieldtype": "Link", "options": "User", "insert_after": "custom_relationship_status"},
 	{"fieldname": "custom_center", "label": "Center / Branch", "fieldtype": "Link", "options": "Branch", "insert_after": "custom_relationship_owner"},
 	{"fieldname": "custom_first_relationship_date", "label": "First Relationship Date", "fieldtype": "Date", "insert_after": "custom_center"},
 	{"fieldname": "custom_last_activity_date", "label": "Last Activity Date", "fieldtype": "Date", "read_only": 1, "insert_after": "custom_first_relationship_date"},
 	{"fieldname": "custom_next_follow_up_date", "label": "Next Follow-up Date", "fieldtype": "Date", "read_only": 1, "insert_after": "custom_last_activity_date"},
-	{"fieldname": "custom_pr_notes", "label": "PR Notes", "fieldtype": "Small Text", "insert_after": "custom_next_follow_up_date"},
+	{"fieldname": "custom_pr_notes", "label": "PR Notes", "permlevel": 8, "fieldtype": "Small Text", "insert_after": "custom_next_follow_up_date"},
 	{"fieldname": "custom_legacy_code", "label": "Legacy Code", "fieldtype": "Data", "unique": 1, "hidden": 1, "insert_after": "custom_pr_notes"},
 	{"fieldname": "custom_english_name", "label": "English Name", "fieldtype": "Data", "insert_after": "custom_legacy_code"},
 	{"fieldname": "custom_legacy_center_code", "label": "Legacy Center Code", "fieldtype": "Data", "hidden": 1, "insert_after": "custom_english_name"},
@@ -22,6 +22,39 @@ DONOR_FIELDS = [
 	{"fieldname": "custom_other_phones", "label": "Other Phones", "fieldtype": "Data", "insert_after": "custom_contact_address"},
 	{"fieldname": "custom_preferred_contact_method", "label": "Preferred Contact Method", "fieldtype": "Data", "insert_after": "custom_other_phones"},
 ]
+
+def profile_fields():
+	previous = "custom_preferred_contact_method"
+	for key, label, kind, options, party in (
+		("mobile", "Mobile", "Data", "Phone", None),
+		("country", "Country", "Link", "Country", None),
+		("state", "State", "Link", "State", None),
+		("city", "City", "Data", None, None),
+		("operation_region", "Operation Region", "Data", None, None),
+		("preferred_language", "Preferred Language", "Link", "Language", None),
+		("relationship_type", "Relationship Type", "Data", None, None),
+		("birth_date", "Date of Birth", "Date", None, "Individual"),
+		("gender", "Gender", "Link", "Gender", "Individual"),
+		("nationality", "Nationality", "Link", "Country", "Individual"),
+		("occupation", "Occupation", "Data", None, "Individual"),
+		("workplace", "Workplace", "Data", None, "Individual"),
+		("work_details", "Work Details", "Small Text", None, "Individual"),
+		("organization_type", "Organization Type", "Data", None, "Organization"),
+		("registration_number", "Registration Number", "Data", None, "Organization"),
+		("industry", "Industry", "Data", None, "Organization"),
+		("website", "Website", "Data", "URL", "Organization"),
+		("primary_contact", "Primary Contact", "Link", "Contact", "Organization"),
+	):
+		field = dict(fieldname="custom_" + key, label=label, fieldtype=kind, insert_after=previous)
+		if options:
+			field["options"] = options
+		if party:
+			field["depends_on"] = f"eval:doc.donor_type=='{party}'"
+		if key == "state":
+			field["search_index"] = 1
+		yield field
+		previous = field["fieldname"]
+
 
 DONATION_FIELDS = [
 	{"fieldname": "pr_relationship_section", "label": "PR Relationship Snapshot", "fieldtype": "Section Break", "insert_after": "donor_type"},
@@ -36,7 +69,9 @@ TODO_FIELDS = [
 
 def ensure_custom_fields():
 	if frappe.db.exists("DocType", "Donor"):
-		create_custom_fields({"Donor": DONOR_FIELDS}, update=True)
+		meta = frappe.get_meta("Donor")
+		extra = [field for field in profile_fields() if not meta.has_field(field["fieldname"])]
+		create_custom_fields({"Donor": DONOR_FIELDS + extra}, update=True)
 	if frappe.db.exists("DocType", "Donation Entry"):
 		create_custom_fields({"Donation Entry": DONATION_FIELDS}, update=True)
 	if frappe.db.exists("DocType", "ToDo"):
@@ -52,18 +87,50 @@ def _hide_legacy_reference():
 
 
 def ensure_roles():
-	for role in ("PR User", "PR Officer", "PR Manager", "PR Administrator"):
+	for role in ("PR Director", "PR User", "PR Officer", "PR Manager", "PR Administrator"):
 		if not frappe.db.exists("Role", role):
 			frappe.get_doc({"doctype": "Role", "role_name": role}).insert(ignore_permissions=True)
 
 
+def ensure_access():
+	from frappe.permissions import add_permission, update_permission_property
+
+	for role in ("PR User", "PR Director"):
+		for dt in ("Donor", "Donor Type", "State"):
+			if frappe.db.exists("DocType", dt) and not frappe.db.exists("Custom DocPerm", {"parent": dt, "role": role, "permlevel": 0, "if_owner": 0}):
+				add_permission(dt, role)
+				if dt == "Donor":
+					for right in (["report", "create", "write", "delete", "export", "print"] if role == "PR Director" else ["report"]):
+						update_permission_property(dt, role, 0, right, 1)
+				frappe.clear_cache(doctype=dt)
+
+
+	for role in ("PR Director", "System Manager"):
+		if not frappe.db.exists("Custom DocPerm", {"parent": "Donor", "role": role, "permlevel": 8}):
+			add_permission("Donor", role, 8)
+			update_permission_property("Donor", role, 8, "write", 1)
+	frappe.clear_cache(doctype="Donor")
+
+
+def before_install():
+	for app in ("accounting_custom", "relief_management", "hrms"):
+		if app not in frappe.get_installed_apps():
+			frappe.throw(f"Custom PR requires {app}.")
+
+
 def after_install():
-	if "accounting_custom" not in frappe.get_installed_apps():
-		frappe.throw("Custom PR requires the local Accounting Custom app.")
+	from custom_pr.patches.v1_0.migrate_donor_representatives import execute
+
+	frappe.db.set_single_value("PR Settings", "access_basis", "Relationship Status")
 	ensure_roles()
 	ensure_custom_fields()
+	ensure_access()
+	execute()
 
 
 def after_migrate():
+	if not frappe.db.get_single_value("PR Settings", "access_basis"):
+		frappe.db.set_single_value("PR Settings", "access_basis", "Relationship Status")
 	ensure_roles()
 	ensure_custom_fields()
+	ensure_access()

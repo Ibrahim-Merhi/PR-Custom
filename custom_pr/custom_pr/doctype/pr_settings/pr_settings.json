@@ -1,1 +1,80 @@
-{"doctype":"DocType","name":"PR Settings","module":"Custom PR","issingle":1,"field_order":["default_clearance_level","enable_follow_up_notifications","reminder_lead_days","allow_identifier_override","allow_collector_override"],"fields":[{"fieldname":"default_clearance_level","label":"Default Clearance Level","fieldtype":"Select","options":"Public\nInternal\nConfidential\nRestricted","default":"Internal"},{"fieldname":"enable_follow_up_notifications","label":"Enable Follow-up Notifications","fieldtype":"Check","default":"1"},{"fieldname":"reminder_lead_days","label":"Reminder Lead Days","fieldtype":"Int","default":"1","non_negative":1},{"fieldname":"allow_identifier_override","label":"Allow Transaction Identifier Override","fieldtype":"Check","default":"1"},{"fieldname":"allow_collector_override","label":"Allow Transaction Collector Override","fieldtype":"Check","default":"1"}],"permissions":[{"role":"PR Administrator","read":1,"write":1},{"role":"System Manager","read":1,"write":1}]}
+{
+ "doctype": "DocType",
+ "name": "PR Settings",
+ "module": "Custom PR",
+ "issingle": 1,
+ "field_order": [
+  "default_clearance_level",
+  "enable_follow_up_notifications",
+  "reminder_lead_days",
+  "allow_identifier_override",
+  "allow_collector_override",
+  "access_basis",
+  "state_access"
+ ],
+ "fields": [
+  {
+   "fieldname": "default_clearance_level",
+   "label": "Default Clearance Level",
+   "fieldtype": "Select",
+   "options": "Public\nInternal\nConfidential\nRestricted",
+   "default": "Internal"
+  },
+  {
+   "fieldname": "enable_follow_up_notifications",
+   "label": "Enable Follow-up Notifications",
+   "fieldtype": "Check",
+   "default": "1"
+  },
+  {
+   "fieldname": "reminder_lead_days",
+   "label": "Reminder Lead Days",
+   "fieldtype": "Int",
+   "default": "1",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "allow_identifier_override",
+   "label": "Allow Transaction Identifier Override",
+   "fieldtype": "Check",
+   "default": "1"
+  },
+  {
+   "fieldname": "allow_collector_override",
+   "label": "Allow Transaction Collector Override",
+   "fieldtype": "Check",
+   "default": "1"
+  },
+  {
+   "fieldname": "state_access",
+   "label": "Donor State Access",
+   "fieldtype": "Table",
+   "options": "PR State Access"
+  },
+  {
+   "fieldname": "access_basis",
+   "label": "Donor Access By",
+   "fieldtype": "Select",
+   "options": "Relationship Status\nState",
+   "default": "Relationship Status",
+   "reqd": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "PR Administrator",
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "PR Director",
+   "read": 1,
+   "write": 1
+  }
+ ]
+}

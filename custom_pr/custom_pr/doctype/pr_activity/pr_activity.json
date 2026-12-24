@@ -1,23 +1,316 @@
 {
- "doctype":"DocType","name":"PR Activity","module":"Custom PR","autoname":"PRA-.YYYY.-.#####","title_field":"subject","track_changes":1,"allow_import":1,
- "field_order":["activity_date","activity_time","end_time","activity_type","status","relationship_section","donor","identifier","collector","done_by","organization_section","center","operation_region","clearance_level","content_section","subject","memo","outcome","follow_up_section","follow_up_required","follow_up_date","follow_up_time","follow_up_assigned_to","legacy_reference","amended_from"],
- "fields":[
-  {"fieldname":"activity_date","label":"Date","fieldtype":"Date","default":"Today","reqd":1,"in_list_view":1,"in_standard_filter":1,"search_index":1},
-  {"fieldname":"activity_time","label":"Start Time","fieldtype":"Time"},{"fieldname":"end_time","label":"End Time","fieldtype":"Time"},
-  {"fieldname":"activity_type","label":"Activity Type","fieldtype":"Select","options":"Visit\nCall\nMeeting\nEmail\nWhatsApp\nEvent\nLetter\nFollow-up\nOther","reqd":1,"in_list_view":1,"in_standard_filter":1,"search_index":1},
-  {"fieldname":"status","label":"Status","fieldtype":"Select","options":"Open\nCompleted\nCancelled","default":"Open","reqd":1,"in_list_view":1,"in_standard_filter":1,"search_index":1},
-  {"fieldname":"relationship_section","label":"Relationship","fieldtype":"Section Break"},
-  {"fieldname":"donor","label":"Donor","fieldtype":"Link","options":"Donor","reqd":1,"in_list_view":1,"in_standard_filter":1,"search_index":1},
-  {"fieldname":"identifier","label":"Identifier","fieldtype":"Link","options":"PR Representative","in_list_view":1,"in_standard_filter":1,"search_index":1},
-  {"fieldname":"collector","label":"Collector","fieldtype":"Link","options":"PR Representative","in_list_view":1,"in_standard_filter":1,"search_index":1},
-  {"fieldname":"done_by","label":"Done By","fieldtype":"Link","options":"Employee","in_list_view":1,"in_standard_filter":1},
-  {"fieldname":"organization_section","label":"Organization","fieldtype":"Section Break"},{"fieldname":"center","label":"Center / Branch","fieldtype":"Link","options":"Branch","in_standard_filter":1},{"fieldname":"operation_region","label":"Operation Region","fieldtype":"Data"},
-  {"fieldname":"clearance_level","label":"Clearance Level","fieldtype":"Select","options":"Public\nInternal\nConfidential\nRestricted","default":"Internal","reqd":1,"in_standard_filter":1},
-  {"fieldname":"content_section","label":"Details","fieldtype":"Section Break"},{"fieldname":"subject","label":"Subject","fieldtype":"Data","reqd":1,"in_list_view":1},{"fieldname":"memo","label":"Memo","fieldtype":"Text Editor"},{"fieldname":"outcome","label":"Outcome","fieldtype":"Text"},
-  {"fieldname":"follow_up_section","label":"Follow-up","fieldtype":"Section Break"},{"fieldname":"follow_up_required","label":"Follow-up Required","fieldtype":"Check","default":"0"},{"fieldname":"follow_up_date","label":"Follow-up Date","fieldtype":"Date","depends_on":"follow_up_required","in_list_view":1,"search_index":1},{"fieldname":"follow_up_time","label":"Follow-up Time","fieldtype":"Time","depends_on":"follow_up_required"},{"fieldname":"follow_up_assigned_to","label":"Assigned To","fieldtype":"Link","options":"User","depends_on":"follow_up_required"},
-  {"fieldname":"legacy_reference","label":"Legacy Reference","fieldtype":"Data","unique":1,"hidden":1},{"fieldname":"amended_from","label":"Amended From","fieldtype":"Link","options":"PR Activity","read_only":1,"no_copy":1,"hidden":1}
+ "doctype": "DocType",
+ "name": "PR Activity",
+ "module": "Custom PR",
+ "autoname": "PRA-.YYYY.-.#####",
+ "title_field": "subject",
+ "track_changes": 1,
+ "allow_import": 1,
+ "field_order": [
+  "activity_date",
+  "activity_time",
+  "end_time",
+  "activity_type",
+  "status",
+  "relationship_section",
+  "donor",
+  "donor_type",
+  "identifier",
+  "collector",
+  "done_by",
+  "organization_section",
+  "center",
+  "operation_region",
+  "clearance_level",
+  "content_section",
+  "subject",
+  "memo",
+  "recommendations",
+  "description",
+  "responsible_user",
+  "contact_person",
+  "outcome",
+  "follow_up_section",
+  "follow_up_required",
+  "follow_up_date",
+  "follow_up_time",
+  "follow_up_assigned_to",
+  "follow_up_status",
+  "legacy_reference",
+  "amended_from"
  ],
- "permissions":[
-  {"role":"PR User","read":1,"write":1,"create":1,"report":1},{"role":"PR Officer","read":1,"write":1,"create":1,"report":1,"export":1},{"role":"PR Manager","read":1,"write":1,"create":1,"delete":1,"report":1,"export":1},{"role":"PR Administrator","read":1,"write":1,"create":1,"delete":1,"report":1,"export":1,"import":1},{"role":"System Manager","read":1,"write":1,"create":1,"delete":1,"report":1,"export":1,"import":1}
+ "fields": [
+  {
+   "fieldname": "activity_date",
+   "label": "Date",
+   "fieldtype": "Date",
+   "default": "Today",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "activity_time",
+   "label": "Start Time",
+   "fieldtype": "Time"
+  },
+  {
+   "fieldname": "end_time",
+   "label": "End Time",
+   "fieldtype": "Time"
+  },
+  {
+   "fieldname": "activity_type",
+   "label": "Activity Type",
+   "fieldtype": "Select",
+   "options": "Visit\nCall\nMeeting\nEmail\nWhatsApp\nEvent\nLetter\nFollow-up\nOther",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "status",
+   "label": "Status",
+   "fieldtype": "Select",
+   "options": "Open\nCompleted\nCancelled",
+   "default": "Open",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "relationship_section",
+   "label": "Relationship",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "donor",
+   "label": "Donor",
+   "fieldtype": "Link",
+   "options": "Donor",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "identifier",
+   "label": "Identifier",
+   "fieldtype": "Link",
+   "options": "PR Representative",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "collector",
+   "label": "Collector",
+   "fieldtype": "Link",
+   "options": "PR Representative",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "done_by",
+   "label": "Done By",
+   "fieldtype": "Link",
+   "options": "Employee",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "organization_section",
+   "label": "Organization",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "center",
+   "label": "Center / Branch",
+   "fieldtype": "Link",
+   "options": "Branch",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "operation_region",
+   "label": "Operation Region",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "clearance_level",
+   "label": "Clearance Level",
+   "fieldtype": "Select",
+   "options": "Public\nInternal\nConfidential\nRestricted",
+   "default": "Internal",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "content_section",
+   "label": "Details",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "subject",
+   "label": "Subject",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "memo",
+   "label": "Memo",
+   "fieldtype": "Text Editor"
+  },
+  {
+   "fieldname": "outcome",
+   "label": "Outcome",
+   "fieldtype": "Text"
+  },
+  {
+   "fieldname": "follow_up_section",
+   "label": "Follow-up",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "follow_up_required",
+   "label": "Follow-up Required",
+   "fieldtype": "Check",
+   "default": "0"
+  },
+  {
+   "fieldname": "follow_up_date",
+   "label": "Follow-up Date",
+   "fieldtype": "Date",
+   "depends_on": "follow_up_required",
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "follow_up_time",
+   "label": "Follow-up Time",
+   "fieldtype": "Time",
+   "depends_on": "follow_up_required"
+  },
+  {
+   "fieldname": "follow_up_assigned_to",
+   "label": "Assigned To",
+   "fieldtype": "Link",
+   "options": "User",
+   "depends_on": "follow_up_required"
+  },
+  {
+   "fieldname": "legacy_reference",
+   "label": "Legacy Reference",
+   "fieldtype": "Data",
+   "unique": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "label": "Amended From",
+   "fieldtype": "Link",
+   "options": "PR Activity",
+   "read_only": 1,
+   "no_copy": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "donor_type",
+   "label": "Donor Type",
+   "fieldtype": "Data",
+   "fetch_from": "donor.donor_type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "follow_up_status",
+   "label": "Follow-up Status",
+   "fieldtype": "Select",
+   "options": "Open\nCompleted\nCancelled",
+   "default": "Open",
+   "depends_on": "follow_up_required"
+  },
+  {
+   "fieldname": "contact_person",
+   "label": "Contact Person",
+   "fieldtype": "Link",
+   "options": "Contact"
+  },
+  {
+   "fieldname": "responsible_user",
+   "label": "Responsible User",
+   "fieldtype": "Link",
+   "options": "User",
+   "default": "__user"
+  },
+  {
+   "fieldname": "description",
+   "label": "Activity Description",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "recommendations",
+   "label": "Recommendations",
+   "fieldtype": "Small Text"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "PR User",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  },
+  {
+   "role": "PR Officer",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "PR Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "PR Administrator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "import": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "import": 1
+  },
+  {
+   "role": "PR Director",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "import": 1
+  }
  ]
 }

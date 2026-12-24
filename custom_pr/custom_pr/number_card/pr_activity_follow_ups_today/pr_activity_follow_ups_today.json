@@ -1,0 +1,12 @@
+{
+ "doctype": "Number Card",
+ "name": "PR Activity Follow-ups Today",
+ "label": "PR Activity Follow-ups Today",
+ "document_type": "PR Activity",
+ "is_standard": 1,
+ "is_public": 1,
+ "module": "Custom PR",
+ "function": "Count",
+ "type": "Document Type",
+ "filters_json": "[[\"PR Activity\", \"follow_up_required\", \"=\", 1, false], [\"PR Activity\", \"follow_up_date\", \"Timespan\", \"today\", false], [\"PR Activity\", \"follow_up_status\", \"=\", \"Open\", false], [\"PR Activity\", \"status\", \"!=\", \"Cancelled\", false]]"
+}

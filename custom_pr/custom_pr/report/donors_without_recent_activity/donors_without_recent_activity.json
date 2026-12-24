@@ -1,0 +1,29 @@
+{
+ "doctype": "Report",
+ "name": "Donors Without Recent Activity",
+ "module": "Custom PR",
+ "report_name": "Donors Without Recent Activity",
+ "report_type": "Script Report",
+ "ref_doctype": "Donor",
+ "is_standard": "Yes",
+ "roles": [
+  {
+   "role": "PR User"
+  },
+  {
+   "role": "PR Officer"
+  },
+  {
+   "role": "PR Manager"
+  },
+  {
+   "role": "PR Administrator"
+  },
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "PR Director"
+  }
+ ]
+}
