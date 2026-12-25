@@ -1,0 +1,17 @@
+{
+ "doctype": "Dashboard Chart",
+ "name": "PR Monthly outreach",
+ "chart_name": "PR Monthly outreach",
+ "module": "Custom PR",
+ "chart_type": "Report",
+ "report_name": "Monthly Activity Summary",
+ "use_report_chart": 1,
+ "is_public": 1,
+ "is_standard": 1,
+ "timeseries": 0,
+ "type": "Line",
+ "filters_json": "{}",
+ "dynamic_filters_json": "{\"from_date\": \"frappe.datetime.add_months(frappe.datetime.month_start(), -5)\", \"to_date\": \"frappe.datetime.get_today()\"}",
+ "y_axis": [],
+ "custom_options": "{\"animate\": 0, \"colors\": [\"#2074ce\", \"#1b9878\", \"#e09829\", \"#8d63cf\", \"#dd6383\", \"#66bdd0\"], \"lineOptions\": {\"regionFill\": 1, \"dotSize\": 4}}"
+}

@@ -185,3 +185,44 @@ Name is required.,الاسم مطلوب.
 A representative with this exact name already exists: {0},يوجد معرّف أو مندوب بهذا الاسم بالفعل ـ {0}
 PR attachments must be private.,يجب أن تكون مرفقات العلاقات العامة خاصة.
 Use PR Settings to grant donor access.,استخدم إعدادات العلاقات العامة لمنح صلاحية الوصول إلى المتبرعين.
+PR,العلاقات العامة
+Relationship overview,نظرة عامة على العلاقات
+Monthly outreach · 6 months,التواصل الشهري خلال ستة أشهر
+Activity mix · 6 months,توزيع الأنشطة خلال ستة أشهر
+PR Monthly outreach,التواصل الشهري
+PR Activity mix,توزيع الأنشطة
+Quick access,الوصول السريع
+Today’s follow-ups,متابعات اليوم
+Reports and tools,التقارير والأدوات
+Records and settings,السجلات والإعدادات
+Donor base and monthly activity,قاعدة المتبرعين والنشاط الشهري
+Activities due today,متابعات الأنشطة اليوم
+Interests due today,متابعات الاهتمامات اليوم
+Overdue activities,متابعات الأنشطة المتأخرة
+Overdue interests,متابعات الاهتمامات المتأخرة
+PR Overdue Activity Follow-ups,متابعات الأنشطة المتأخرة
+PR Overdue Interest Follow-ups,متابعات الاهتمامات المتأخرة
+Total Donors,إجمالي المتبرعين
+Active Donors,المتبرعون النشطون
+Individual Donors,المتبرعون الأفراد
+Organization Donors,المؤسسات المتبرعة
+Activities This Month,أنشطة هذا الشهر
+New Donors This Month,المتبرعون الجدد هذا الشهر
+Visits This Month,زيارات هذا الشهر
+Calls This Month,اتصالات هذا الشهر
+Donor profile,ملف المتبرع
+Names,الأسماء
+Contact and location,التواصل والموقع
+Personal details,البيانات الشخصية
+Organization details,بيانات المؤسسة
+Employment,العمل
+Contact preferences,تفضيلات التواصل
+Relationship,العلاقة
+Key dates,التواريخ الرئيسية
+Professional details,المعلومات المهنية
+Submitted donations,التبرعات المعتمدة
+Totals by currency,الإجماليات حسب العملة
+No submitted donations.,لا توجد تبرعات معتمدة.
+No history recorded.,لا توجد سجلات سابقة.
+No contact details recorded.,لم يتم تسجيل بيانات التواصل.
+A PR workspace already exists. Resolve the name conflict before upgrading.,توجد مساحة عمل بهذا الاسم. يرجى حل تعارض الأسماء قبل الترقية.

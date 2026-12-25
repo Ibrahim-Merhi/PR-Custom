@@ -1,0 +1,13 @@
+{
+ "doctype": "Number Card",
+ "name": "PR Overdue Activity Follow-ups",
+ "label": "PR Overdue Activity Follow-ups",
+ "module": "Custom PR",
+ "document_type": "PR Activity",
+ "is_public": 1,
+ "is_standard": 1,
+ "function": "Count",
+ "type": "Document Type",
+ "filters_json": "[[\"PR Activity\", \"follow_up_required\", \"=\", 1, false], [\"PR Activity\", \"follow_up_status\", \"=\", \"Open\", false], [\"PR Activity\", \"status\", \"in\", [\"Open\", \"Completed\"], false]]",
+ "dynamic_filters_json": "[[\"PR Activity\", \"follow_up_date\", \"<\", \"frappe.datetime.get_today()\", false]]"
+}

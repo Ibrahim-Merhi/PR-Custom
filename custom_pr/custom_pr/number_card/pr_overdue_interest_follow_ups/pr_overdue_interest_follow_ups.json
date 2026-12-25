@@ -1,0 +1,13 @@
+{
+ "doctype": "Number Card",
+ "name": "PR Overdue Interest Follow-ups",
+ "label": "PR Overdue Interest Follow-ups",
+ "module": "Custom PR",
+ "document_type": "PR Interest",
+ "is_public": 1,
+ "is_standard": 1,
+ "function": "Count",
+ "type": "Document Type",
+ "filters_json": "[[\"PR Interest\", \"follow_up_required\", \"=\", 1, false], [\"PR Interest\", \"follow_up_status\", \"=\", \"Open\", false], [\"PR Interest\", \"status\", \"in\", [\"Open\", \"Active\"], false]]",
+ "dynamic_filters_json": "[[\"PR Interest\", \"follow_up_date\", \"<\", \"frappe.datetime.get_today()\", false]]"
+}

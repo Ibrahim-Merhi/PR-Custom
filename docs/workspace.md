@@ -1,3 +1,7 @@
-# Custom PR workspace
+# PR workspace
 
-Use /app/custom-pr to open the native workspace. Eleven Number Cards cover donor counts, new donors, monthly activities, visits and calls, open interests and today’s activity and interest follow-ups. Four shortcuts open donors, representatives, activities and interests. Cards use Frappe list permissions. Reports are grouped by subject. The PR Settings link is for authorized administrators.
+Open /app/pr in Desk. The public workspace is titled PR in English and العلاقات العامة in Arabic. The Python app and Frappe module remain custom_pr and Custom PR. Migration renames the old public workspace before importing the updated layout. A conflicting PR workspace stops migration so it can be reviewed.
+
+The first row shows total and active donors, activities this month and open interests. Monthly outreach and Activity mix use the user's permitted PR Activity reports over six calendar months, including the current month. Months without activity appear as zero. The chart filters can change the dates.
+
+Four shortcuts lead to donors, representatives, activities and interests. The follow-up cards distinguish activity and interest tasks due today from overdue tasks. Six groups organize reports, operations and settings. The final section includes donor type counts, new donors, visits and calls. All 13 number cards use Frappe list permissions.

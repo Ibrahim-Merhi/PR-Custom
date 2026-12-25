@@ -13,11 +13,14 @@ class TestPR(FrappeTestCase):
 		self.addCleanup(frappe.set_user, "Administrator")
 		if not frappe.db.exists("Donor Type", "Individual"):
 			frappe.get_doc(dict(doctype="Donor Type", donor_type="Individual")).insert()
-		for role in ("PR User", "PR Director"):
+		# After setup Frappe promotes the first Desk user if no System Manager exists.
+		for role in ("System Manager", "PR User", "PR Director"):
 			frappe.get_doc(dict(doctype="User", email=role.split()[1].lower()+"@pr.example.org",
 				first_name=role, send_welcome_email=0, roles=[dict(role=role)])).insert()
 		user = "user@pr.example.org"
 		director = "director@pr.example.org"
+		self.assertNotIn("System Manager", frappe.get_roles(user))
+		self.assertNotIn("System Manager", frappe.get_roles(director))
 		settings = frappe.get_single("PR Settings")
 		settings.append("state_access", dict(user=user, relationship_status="Active"))
 		settings.save()
@@ -120,11 +123,43 @@ class TestPR(FrappeTestCase):
 
 	def test_cards(self):
 		from frappe.desk.doctype.number_card.number_card import get_result
-		ws = frappe.get_doc("Workspace", "Custom PR")
-		self.assertEqual(len(ws.number_cards), 11)
+		ws = frappe.get_doc("Workspace", "PR")
+		self.assertEqual(len(ws.number_cards), 13)
 		for card in ws.number_cards:
 			doc = frappe.get_doc("Number Card", card.number_card_name)
 			self.assertGreaterEqual(get_result(doc.as_dict(), doc.filters_json), 0)
+
+	def test_workspace_and_donor_layout(self):
+		from custom_pr.patches.rename_workspace import execute
+
+		execute()
+		ws = frappe.get_doc("Workspace", "PR")
+		self.assertEqual((ws.title, ws.label), ("PR", "PR"))
+		self.assertFalse(frappe.db.exists("Workspace", {"module": "Custom PR", "name": "Custom PR"}))
+		self.assertEqual(len(ws.charts), 2)
+		for chart in ws.charts:
+			doc = frappe.get_doc("Dashboard Chart", chart.chart_name)
+			self.assertEqual(doc.chart_type, "Report")
+			self.assertTrue(doc.use_report_chart)
+			self.assertTrue(frappe.db.exists("Report", doc.report_name))
+		tabs = {}
+		current = "Details"
+		for field in frappe.get_meta("Donor").fields:
+			if field.fieldtype == "Tab Break":
+				current = field.label
+			tabs[field.fieldname] = current
+		self.assertEqual(tabs["donor_name"], "Details")
+		self.assertEqual(tabs["custom_arabic_name"], "Donor profile")
+		self.assertEqual(tabs["custom_mobile"], "Contact and location")
+		self.assertEqual(tabs["custom_identifier"], "Relationship")
+		self.assertEqual(frappe.get_meta("Donor").get_field("custom_pr_notes").permlevel, 8)
+
+	def test_monthly_chart_includes_empty_months(self):
+		filters = dict(from_date="2025-11-01", to_date="2026-04-01", donor="missing-test-donor")
+		_, rows, _, chart = execute_view("activity", "month", filters)
+		self.assertEqual(len(rows), 6)
+		self.assertEqual(rows[2].month, "2026-01")
+		self.assertEqual(chart["data"]["datasets"][0]["values"], [0] * 6)
 
 	def test_currency_groups(self):
 		rows = [frappe._dict(name="D1", currency=c, donation_amount=a) for c, a in [("USD", 10), ("USD", 12), ("LBP", 100)]]

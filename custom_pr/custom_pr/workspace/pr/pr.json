@@ -1,0 +1,404 @@
+{
+ "doctype": "Workspace",
+ "name": "PR",
+ "title": "PR",
+ "label": "PR",
+ "module": "Custom PR",
+ "public": 1,
+ "is_hidden": 0,
+ "icon": "users",
+ "content": "[{\"id\": \"pr-0\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Relationship overview</b></span>\", \"col\": 12}}, {\"id\": \"pr-1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Donors\", \"col\": 3}}, {\"id\": \"pr-2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Active Donors\", \"col\": 3}}, {\"id\": \"pr-3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Activities This Month\", \"col\": 3}}, {\"id\": \"pr-4\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open Interests\", \"col\": 3}}, {\"id\": \"pr-5\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Monthly outreach · 6 months\", \"col\": 6}}, {\"id\": \"pr-6\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Activity mix · 6 months\", \"col\": 6}}, {\"id\": \"pr-7\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Quick access</b></span>\", \"col\": 12}}, {\"id\": \"pr-8\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Donors\", \"col\": 3}}, {\"id\": \"pr-9\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Representatives\", \"col\": 3}}, {\"id\": \"pr-10\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"PR Activities\", \"col\": 3}}, {\"id\": \"pr-11\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"PR Interests\", \"col\": 3}}, {\"id\": \"pr-12\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Today’s follow-ups</b></span>\", \"col\": 12}}, {\"id\": \"pr-13\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Activities due today\", \"col\": 3}}, {\"id\": \"pr-14\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Interests due today\", \"col\": 3}}, {\"id\": \"pr-15\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Overdue activities\", \"col\": 3}}, {\"id\": \"pr-16\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Overdue interests\", \"col\": 3}}, {\"id\": \"pr-17\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Reports and tools</b></span>\", \"col\": 12}}, {\"id\": \"pr-18\", \"type\": \"card\", \"data\": {\"card_name\": \"Donor Reports\", \"col\": 4}}, {\"id\": \"pr-19\", \"type\": \"card\", \"data\": {\"card_name\": \"Activity Reports\", \"col\": 4}}, {\"id\": \"pr-20\", \"type\": \"card\", \"data\": {\"card_name\": \"Follow-ups\", \"col\": 4}}, {\"id\": \"pr-21\", \"type\": \"card\", \"data\": {\"card_name\": \"Interest Reports\", \"col\": 4}}, {\"id\": \"pr-22\", \"type\": \"card\", \"data\": {\"card_name\": \"Donation Reports\", \"col\": 4}}, {\"id\": \"pr-23\", \"type\": \"card\", \"data\": {\"card_name\": \"Records and settings\", \"col\": 4}}, {\"id\": \"pr-24\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Donor base and monthly activity</b></span>\", \"col\": 12}}, {\"id\": \"pr-25\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Individual Donors\", \"col\": 4}}, {\"id\": \"pr-26\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Organization Donors\", \"col\": 4}}, {\"id\": \"pr-27\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"New Donors This Month\", \"col\": 4}}, {\"id\": \"pr-28\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Visits This Month\", \"col\": 6}}, {\"id\": \"pr-29\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Calls This Month\", \"col\": 6}}]",
+ "shortcuts": [
+  {
+   "label": "Donors",
+   "type": "DocType",
+   "link_to": "Donor",
+   "doc_view": "List",
+   "color": "Blue"
+  },
+  {
+   "label": "Representatives",
+   "type": "DocType",
+   "link_to": "PR Representative",
+   "doc_view": "List",
+   "color": "Green"
+  },
+  {
+   "label": "PR Activities",
+   "type": "DocType",
+   "link_to": "PR Activity",
+   "doc_view": "List",
+   "color": "Orange"
+  },
+  {
+   "label": "PR Interests",
+   "type": "DocType",
+   "link_to": "PR Interest",
+   "doc_view": "List",
+   "color": "Yellow"
+  }
+ ],
+ "links": [
+  {
+   "label": "Donor Reports",
+   "type": "Card Break",
+   "link_count": 5
+  },
+  {
+   "label": "PR Donor Directory",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "PR Donor Directory",
+   "is_query_report": 1
+  },
+  {
+   "label": "Donor Summary",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Donor Summary",
+   "is_query_report": 1
+  },
+  {
+   "label": "Donor Engagement",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Donor Engagement",
+   "is_query_report": 1
+  },
+  {
+   "label": "Donors Without Recent Activity",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Donors Without Recent Activity",
+   "is_query_report": 1
+  },
+  {
+   "label": "Donors Without Donations",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Donors Without Donations",
+   "is_query_report": 1
+  },
+  {
+   "label": "Activity Reports",
+   "type": "Card Break",
+   "link_count": 8
+  },
+  {
+   "label": "Activities by Donor",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Activities by Donor",
+   "is_query_report": 1
+  },
+  {
+   "label": "Activities by Individual",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Activities by Individual",
+   "is_query_report": 1
+  },
+  {
+   "label": "Activities by Organization",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Activities by Organization",
+   "is_query_report": 1
+  },
+  {
+   "label": "Activities by Employee",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Activities by Employee",
+   "is_query_report": 1
+  },
+  {
+   "label": "Activities by Identifier",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Activities by Identifier",
+   "is_query_report": 1
+  },
+  {
+   "label": "Activities by Collector",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Activities by Collector",
+   "is_query_report": 1
+  },
+  {
+   "label": "Activities by Type",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Activities by Type",
+   "is_query_report": 1
+  },
+  {
+   "label": "Monthly Activity Summary",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Monthly Activity Summary",
+   "is_query_report": 1
+  },
+  {
+   "label": "Follow-ups",
+   "type": "Card Break",
+   "link_count": 4
+  },
+  {
+   "label": "My Follow-ups",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "My Follow-ups",
+   "is_query_report": 1
+  },
+  {
+   "label": "Upcoming Follow-ups",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Upcoming Follow-ups",
+   "is_query_report": 1
+  },
+  {
+   "label": "Overdue Follow-ups",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Overdue Follow-ups",
+   "is_query_report": 1
+  },
+  {
+   "label": "Completed Follow-ups",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Completed Follow-ups",
+   "is_query_report": 1
+  },
+  {
+   "label": "Interest Reports",
+   "type": "Card Break",
+   "link_count": 5
+  },
+  {
+   "label": "Interests by Donor",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Interests by Donor",
+   "is_query_report": 1
+  },
+  {
+   "label": "Interests by Project",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Interests by Project",
+   "is_query_report": 1
+  },
+  {
+   "label": "Interests by Identifier",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Interests by Identifier",
+   "is_query_report": 1
+  },
+  {
+   "label": "Interests by Collector",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Interests by Collector",
+   "is_query_report": 1
+  },
+  {
+   "label": "Open Interests",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Open Interests",
+   "is_query_report": 1
+  },
+  {
+   "label": "Donation Reports",
+   "type": "Card Break",
+   "link_count": 7
+  },
+  {
+   "label": "Donations by Donor",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Donations by Donor",
+   "is_query_report": 1
+  },
+  {
+   "label": "PR Donor Donation History",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "PR Donor Donation History",
+   "is_query_report": 1
+  },
+  {
+   "label": "Donations by Identifier",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Donations by Identifier",
+   "is_query_report": 1
+  },
+  {
+   "label": "Donations by Collector",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Donations by Collector",
+   "is_query_report": 1
+  },
+  {
+   "label": "Donations by Project",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Donations by Project",
+   "is_query_report": 1
+  },
+  {
+   "label": "Donations by Center",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Donations by Center",
+   "is_query_report": 1
+  },
+  {
+   "label": "Monthly Donation Summary",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Monthly Donation Summary",
+   "is_query_report": 1
+  },
+  {
+   "label": "Records and settings",
+   "type": "Card Break",
+   "link_count": 7
+  },
+  {
+   "label": "PR Settings",
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "PR Settings"
+  },
+  {
+   "label": "Representative Performance",
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Representative Performance",
+   "is_query_report": 1
+  },
+  {
+   "label": "Representatives",
+   "link_to": "PR Representative",
+   "link_type": "DocType",
+   "type": "Link"
+  },
+  {
+   "label": "Donors",
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Donor"
+  },
+  {
+   "label": "PR Activities",
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "PR Activity"
+  },
+  {
+   "label": "PR Interests",
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "PR Interest"
+  },
+  {
+   "label": "Donation Entries",
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Donation Entry"
+  }
+ ],
+ "charts": [
+  {
+   "label": "Monthly outreach · 6 months",
+   "chart_name": "PR Monthly outreach"
+  },
+  {
+   "label": "Activity mix · 6 months",
+   "chart_name": "PR Activity mix"
+  }
+ ],
+ "number_cards": [
+  {
+   "label": "Total Donors",
+   "number_card_name": "PR Total Donors"
+  },
+  {
+   "label": "Active Donors",
+   "number_card_name": "PR Active Donors"
+  },
+  {
+   "label": "Individual Donors",
+   "number_card_name": "PR Individual Donors"
+  },
+  {
+   "label": "Organization Donors",
+   "number_card_name": "PR Organization Donors"
+  },
+  {
+   "label": "New Donors This Month",
+   "number_card_name": "PR New Donors This Month"
+  },
+  {
+   "label": "Activities This Month",
+   "number_card_name": "PR Activities This Month"
+  },
+  {
+   "label": "Visits This Month",
+   "number_card_name": "PR Visits This Month"
+  },
+  {
+   "label": "Calls This Month",
+   "number_card_name": "PR Calls This Month"
+  },
+  {
+   "label": "Open Interests",
+   "number_card_name": "PR Open Interests"
+  },
+  {
+   "label": "Activities due today",
+   "number_card_name": "PR Activity Follow-ups Today"
+  },
+  {
+   "label": "Interests due today",
+   "number_card_name": "PR Interest Follow-ups Today"
+  },
+  {
+   "label": "Overdue activities",
+   "number_card_name": "PR Overdue Activity Follow-ups"
+  },
+  {
+   "label": "Overdue interests",
+   "number_card_name": "PR Overdue Interest Follow-ups"
+  }
+ ],
+ "custom_blocks": [],
+ "roles": [
+  {
+   "role": "PR User"
+  },
+  {
+   "role": "PR Officer"
+  },
+  {
+   "role": "PR Manager"
+  },
+  {
+   "role": "PR Administrator"
+  },
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "PR Director"
+  }
+ ]
+}

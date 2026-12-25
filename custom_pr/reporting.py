@@ -3,7 +3,7 @@ from collections import Counter, defaultdict
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, cint, getdate, today
+from frappe.utils import add_days, add_months, get_first_day, cint, getdate, today
 
 
 def records(dt, fields, filters=None):
@@ -186,8 +186,20 @@ def execute_view(kind, group, filters=None):
 		rows.sort(key=lambda row: str(row.get(group) or ""))
 	elif group != "engagement":
 		rows.sort(key=lambda row: str(row.date or row.donor))
-	if group in ("activity_type", "done_by", "month") and kind == "activity" and rows:
-		chart = {"type": "bar", "data": {"labels": [row[group] or _("Not Recorded") for row in rows],
+	if group == "month" and kind == "activity" and f.from_date and f.to_date:
+		first, last = get_first_day(f.from_date), get_first_day(f.to_date)
+		span = (last.year - first.year) * 12 + last.month - first.month
+		if 0 <= span < 120:
+			counts = {r.month: r.record_count for r in rows}
+			months = [str(add_months(first, i))[:7] for i in range(span + 1)]
+			rows = [frappe._dict(month=m, record_count=counts.get(m, 0)) for m in months]
+	if group in ("activity_type", "done_by", "month") and kind == "activity":
+		labels = [row[group] or _("Not Recorded") for row in rows]
+		if group == "month" and len(rows) <= 12:
+			labels = [_(getdate(month + "-01").strftime("%b")) for month in labels]
+		elif group == "activity_type":
+			labels = [_(label) for label in labels]
+		chart = {"type": "line" if group == "month" else "bar", "data": {"labels": labels,
 			"datasets": [{"name": _("Activity Count"), "values": [row.record_count for row in rows]}]}}
 		return columns(keys, kind), rows, None, chart
 	return columns(keys, kind), rows

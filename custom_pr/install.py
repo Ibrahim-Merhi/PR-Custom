@@ -56,6 +56,56 @@ def profile_fields():
 		previous = field["fieldname"]
 
 
+def donor_layout(meta):
+	"""Leave the shared Details tab intact and group the app-owned fields after it."""
+	fields = {f["fieldname"]: f.copy() for f in [*DONOR_FIELDS, *profile_fields()]}
+	order = [
+		("profile_tab", "Tab Break", "Donor profile"),
+		("identity", "Section Break", "Names"),
+		"arabic_name", ("names_col", "Column Break", ""), "english_name",
+		("personal", "Section Break", "Personal details"),
+		"birth_date", "gender", ("personal_col", "Column Break", ""), "nationality",
+		("employment", "Section Break", "Employment"),
+		"occupation", "workplace", ("work_col", "Column Break", ""), "work_details",
+		("organization", "Section Break", "Organization details"),
+		"organization_type", "registration_number", "industry",
+		("org_col", "Column Break", ""), "primary_contact", "website",
+		("contact_tab", "Tab Break", "Contact and location"),
+		("preferences", "Section Break", "Contact preferences"),
+		"mobile", "other_phones", ("contact_col", "Column Break", ""),
+		"preferred_contact_method", "preferred_language",
+		("location", "Section Break", "Location"),
+		"country", "state", "city", ("address_col", "Column Break", ""),
+		"operation_region", "contact_address",
+		("relationship_tab", "Tab Break", "Relationship"),
+		"pr_section", "relationship_status", "relationship_type", "relationship_owner",
+		("team_col", "Column Break", ""), "center", "identifier", "collector",
+		("dates", "Section Break", "Key dates"),
+		"first_relationship_date", ("activity_col", "Column Break", ""), "last_activity_date",
+		("next_col", "Column Break", ""), "next_follow_up_date",
+		("notes_section", "Section Break", "Notes"), "pr_notes", "legacy_description",
+		"legacy_center_code", "legacy_code",
+	]
+	previous = next((key for key in ("reference_phone", "custom_accounts", "contact_html") if meta.has_field(key)), "email")
+	for item in order:
+		if isinstance(item, tuple):
+			key, kind, label = item
+			field = dict(fieldname="custom_pr_" + key, label=label, fieldtype=kind)
+			if key in ("personal", "employment", "organization"):
+				party = "Organization" if key == "organization" else "Individual"
+				field["depends_on"] = f"eval:doc.donor_type=='{party}'"
+		else:
+			field = fields.pop("custom_" + item)
+			# Preserve any pre-existing site-specific field definitions.
+			if meta.has_field(field["fieldname"]):
+				field = {"fieldname": field["fieldname"]}
+		field["insert_after"] = previous
+		previous = field["fieldname"]
+		yield field
+	if fields:
+		raise ValueError(f"Missing donor layout entries: {list(fields)}")
+
+
 DONATION_FIELDS = [
 	{"fieldname": "pr_relationship_section", "label": "PR Relationship Snapshot", "fieldtype": "Section Break", "insert_after": "donor_type"},
 	{"fieldname": "pr_identifier", "label": "Identifier", "fieldtype": "Link", "options": "PR Representative", "insert_after": "pr_relationship_section", "allow_on_submit": 0, "in_standard_filter": 1},
@@ -70,8 +120,7 @@ TODO_FIELDS = [
 def ensure_custom_fields():
 	if frappe.db.exists("DocType", "Donor"):
 		meta = frappe.get_meta("Donor")
-		extra = [field for field in profile_fields() if not meta.has_field(field["fieldname"])]
-		create_custom_fields({"Donor": DONOR_FIELDS + extra}, update=True)
+		create_custom_fields({"Donor": list(donor_layout(meta))}, update=True)
 	if frappe.db.exists("DocType", "Donation Entry"):
 		create_custom_fields({"Donation Entry": DONATION_FIELDS}, update=True)
 	if frappe.db.exists("DocType", "ToDo"):
@@ -113,6 +162,8 @@ def ensure_access():
 
 
 def before_install():
+	if frappe.db.exists("Workspace", "PR"):
+		frappe.throw(frappe._("A PR workspace already exists. Resolve the name conflict before upgrading."))
 	for app in ("accounting_custom", "relief_management", "hrms"):
 		if app not in frappe.get_installed_apps():
 			frappe.throw(f"Custom PR requires {app}.")

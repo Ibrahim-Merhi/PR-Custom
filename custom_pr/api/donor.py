@@ -13,13 +13,17 @@ def get_donor_360(donor: str, limit=20, offset=0):
 	frappe.only_for(list(PR_ROLES))
 	doc = frappe.get_doc("Donor", donor)
 	doc.check_permission("read")
+	doc.apply_fieldlevel_read_permissions()
 	if restricted(doc, frappe.session.user) is False:
 		frappe.throw(_("Access denied"), frappe.PermissionError)
 	limit, offset = min(max(cint(limit), 1), 100), max(cint(offset), 0)
 	profile = {key: doc.get(key) for key in (
 		"name", "donor_name", "donor_type", "email", "custom_arabic_name", "custom_identifier",
 		"custom_collector", "custom_relationship_status", "custom_relationship_owner", "custom_center",
-		"custom_mobile", "custom_phone_numper", "image", "professional_title")}
+		"custom_mobile", "custom_phone_numper", "image", "professional_title",
+		"custom_first_relationship_date", "custom_relationship_type", "custom_city", "custom_country",
+		"custom_preferred_language", "custom_preferred_contact_method", "custom_state", "custom_primary_contact",
+		"custom_organization_type", "custom_occupation", "custom_workplace", "custom_contact_address")}
 	activities = operations("PR Activity", {"donor": donor})
 	interests = operations("PR Interest", {"donor": donor})
 	payments = donations({"donor": donor})
