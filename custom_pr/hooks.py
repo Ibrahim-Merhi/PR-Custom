@@ -8,6 +8,7 @@ required_apps = ["erpnext", "non_profit"]
 
 before_install = "custom_pr.install.before_install"
 after_install = "custom_pr.install.after_install"
+before_migrate = ["custom_pr.install.prepare_module_map"]
 after_migrate = ["custom_pr.install.after_migrate"]
 
 doctype_js = {

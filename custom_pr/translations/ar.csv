@@ -226,3 +226,5 @@ No submitted donations.,لا توجد تبرعات معتمدة.
 No history recorded.,لا توجد سجلات سابقة.
 No contact details recorded.,لم يتم تسجيل بيانات التواصل.
 A PR workspace already exists. Resolve the name conflict before upgrading.,توجد مساحة عمل بهذا الاسم. يرجى حل تعارض الأسماء قبل الترقية.
+Custom PR module registration failed. Check sites/apps.txt and modules.txt.,تعذر تسجيل وحدة العلاقات العامة. تحقق من ملفي sites/apps.txt و modules.txt.
+Missing PR DocType {0}. Run bench migrate before creating donor links.,نوع المستند {0} غير موجود. نفّذ bench migrate قبل إنشاء روابط المتبرعين.

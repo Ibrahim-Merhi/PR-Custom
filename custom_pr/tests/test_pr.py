@@ -165,3 +165,24 @@ class TestPR(FrappeTestCase):
 		rows = [frappe._dict(name="D1", currency=c, donation_amount=a) for c, a in [("USD", 10), ("USD", 12), ("LBP", 100)]]
 		totals = aggregate(rows, ["currency"], True)
 		self.assertEqual([(r.record_count, r.donation_amount) for r in totals], [(1, 22), (1, 100)])
+
+	def test_install_refreshes_stale_module_map(self):
+		from custom_pr.install import prepare_module_map
+
+		previous = frappe.local.app_modules
+		try:
+			frappe.local.app_modules = {k: v for k, v in previous.items() if k != "custom_pr"}
+			prepare_module_map()
+			self.assertIn("custom_pr", frappe.local.app_modules["custom_pr"])
+			self.assertEqual(frappe.local.module_app["custom_pr"], "custom_pr")
+		finally:
+			frappe.local.app_modules = previous
+
+	def test_representative_link_targets(self):
+		from custom_pr.install import require_pr_schema
+
+		require_pr_schema()
+		for dt, prefix in (("Donor", "custom_"), ("Donation Entry", "pr_")):
+			for key in ("identifier", "collector"):
+				field = frappe.get_meta(dt).get_field(prefix + key)
+				self.assertEqual((field.fieldtype, field.options), ("Link", "PR Representative"))

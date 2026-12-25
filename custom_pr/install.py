@@ -164,7 +164,23 @@ def ensure_access():
 	frappe.clear_cache(doctype="Donor")
 
 
+def prepare_module_map():
+	"""Frappe v15 can retain a pre-get-app module map in the current process."""
+	if "custom_pr" not in (frappe.local.app_modules or {}).get("custom_pr", []):
+		frappe.cache.delete_value("app_modules")
+		frappe.setup_module_map(include_all_apps=True)
+	if frappe.local.module_app.get("custom_pr") != "custom_pr":
+		frappe.throw(frappe._("Custom PR module registration failed. Check sites/apps.txt and modules.txt."))
+
+
+def require_pr_schema():
+	for name in ("PR Representative", "PR Activity", "PR Interest", "PR Interest Project", "PR Settings", "PR State Access"):
+		if frappe.db.get_value("DocType", name, "module") != "Custom PR":
+			frappe.throw(frappe._("Missing PR DocType {0}. Run bench migrate before creating donor links.").format(name))
+
+
 def before_install():
+	prepare_module_map()
 	if frappe.db.exists("Workspace", "PR"):
 		frappe.throw(frappe._("A PR workspace already exists. Resolve the name conflict before upgrading."))
 	for app in ("accounting_custom", "relief_management", "hrms"):
@@ -173,6 +189,7 @@ def before_install():
 
 
 def after_install():
+	require_pr_schema()
 	from custom_pr.patches.v1_0.migrate_donor_representatives import execute
 
 	frappe.db.set_single_value("PR Settings", "access_basis", "Relationship Status")
@@ -183,6 +200,7 @@ def after_install():
 
 
 def after_migrate():
+	require_pr_schema()
 	if not frappe.db.get_single_value("PR Settings", "access_basis"):
 		frappe.db.set_single_value("PR Settings", "access_basis", "Relationship Status")
 	ensure_roles()
