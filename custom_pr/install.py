@@ -86,7 +86,7 @@ def donor_layout(meta):
 		("notes_section", "Section Break", "Notes"), "pr_notes", "legacy_description",
 		"legacy_center_code", "legacy_code",
 	]
-	previous = next((key for key in ("reference_phone", "custom_accounts", "contact_html") if meta.has_field(key)), "email")
+	previous = next((key for key in ("custom_mandoub", "reference_phone", "custom_accounts", "contact_html") if meta.has_field(key)), "email")
 	for item in order:
 		if isinstance(item, tuple):
 			key, kind, label = item
@@ -99,6 +99,9 @@ def donor_layout(meta):
 			# Preserve any pre-existing site-specific field definitions.
 			if meta.has_field(field["fieldname"]):
 				field = {"fieldname": field["fieldname"]}
+				if item == "pr_notes":
+					# Older installs created the notes field at level zero.
+					field["permlevel"] = 8
 		field["insert_after"] = previous
 		previous = field["fieldname"]
 		yield field

@@ -92,3 +92,8 @@ def check_share(doc, method=None):
 def protect_attachment(doc, method=None):
 	if doc.attached_to_doctype in ("PR Interest", "PR Activity") and not doc.is_private:
 		frappe.throw(_("PR attachments must be private."))
+
+
+def activity_permission(doc, user=None, permission_type=None, ptype=None):
+	"""Support workers still referencing the previous hook during a rolling upgrade."""
+	return restricted(doc, user, ptype or permission_type)
