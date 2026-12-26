@@ -270,8 +270,8 @@ def arrange_donor_details():
 		if "address" in field.fieldname.lower() or "address" in label or "عنوان" in label:
 			if "email" not in field.fieldname.lower() and "email" not in label and field.options != "Email":
 				addresses.append(field.fieldname)
-	move_after("custom_city", ["custom_contact_address", *addresses, "custom_pr_address_col", "custom_operation_region"])
-	move_after("custom_operation_region", ["address_contacts", "address_html", "column_break_9", "contact_html", "custom_column_break_jets3"])
+	move_after("custom_city", ["custom_contact_address", "custom_pr_address_col", "custom_operation_region"])
+	move_after("custom_operation_region", [*addresses, "address_contacts", "address_html", "column_break_9", "contact_html", "custom_column_break_jets3"])
 	if "custom_accounts_section" in names:
 		mandoub = "custom_mandoub" if "custom_mandoub" in names else "custom_collector"
 		move_after("custom_accounts_section", [mandoub, "custom_accounts"])
