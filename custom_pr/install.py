@@ -1,4 +1,5 @@
 import frappe
+from custom_pr.patches.v1_0 import donor_series
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 
@@ -214,6 +215,7 @@ def after_install():
 	ensure_custom_fields()
 	ensure_access()
 	execute()
+	donor_series.execute()
 
 
 def after_migrate():
@@ -223,6 +225,7 @@ def after_migrate():
 	ensure_roles()
 	ensure_custom_fields()
 	ensure_access()
+	donor_series.configure()
 
 
 def arrange_donor_details():
