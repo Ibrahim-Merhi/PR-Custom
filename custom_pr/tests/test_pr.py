@@ -135,6 +135,10 @@ class TestPR(FrappeTestCase):
 		execute()
 		ws = frappe.get_doc("Workspace", "PR")
 		self.assertEqual((ws.title, ws.label), ("PR", "PR"))
+		headings = [b["data"]["text"] for b in frappe.parse_json(ws.content) if b["type"] == "header"]
+		self.assertIn("Today’s follow-ups", headings[-3])
+		self.assertIn("Donor base and monthly activity", headings[-2])
+		self.assertIn("Reports and tools", headings[-1])
 		self.assertFalse(frappe.db.exists("Workspace", {"module": "Custom PR", "name": "Custom PR"}))
 		self.assertEqual(len(ws.charts), 2)
 		for chart in ws.charts:
