@@ -179,6 +179,23 @@ class TestPR(FrappeTestCase):
 		with self.assertRaisesRegex(frappe.MandatoryError, "custom_state"):
 			doc.save()
 
+	def test_account_membership(self):
+		from unittest.mock import patch
+		from custom_pr.permissions import check_account_rows
+
+		original = frappe._dict(custom_accounts=[frappe._dict(name="A")])
+		doc = frappe._dict(get_doc_before_save=lambda: original)
+		with patch("frappe.get_roles", return_value=["PR Director"]):
+			doc.custom_accounts = original.custom_accounts
+			check_account_rows(doc)
+			for names in ([], ["A", "B"], ["B"]):
+				doc.custom_accounts = [frappe._dict(name=name) for name in names]
+				self.assertRaises(frappe.PermissionError, check_account_rows, doc)
+		with patch("frappe.get_roles", return_value=["Accounts Manager"]):
+			check_account_rows(doc)
+			doc.custom_accounts = []
+			check_account_rows(doc)
+
 	def test_reports(self):
 		reports = frappe.get_all("Report", filters={"module": "Custom PR"}, pluck="name")
 		self.assertEqual(len(reports), 30)
@@ -252,6 +269,11 @@ class TestPR(FrappeTestCase):
 		self.assertTrue(state.reqd)
 		self.assertEqual(tabs["custom_arabic_name"], "Donor profile")
 		self.assertEqual(tabs["custom_mobile"], "Contact and location")
+		self.assertEqual(tabs["email"], "Contact and location")
+		self.assertTrue(meta.get_field("address_contacts").hidden)
+		mandoub = "custom_mandoub" if meta.has_field("custom_mandoub") else "custom_collector"
+		self.assertEqual(meta.get_field("custom_accounts").idx, meta.get_field(mandoub).idx + 1)
+		self.assertLess(meta.get_field("reference_phone").idx, meta.get_field("custom_accounts_section").idx)
 		self.assertEqual(tabs["custom_identifier"], "Relationship")
 		self.assertEqual(frappe.get_meta("Donor").get_field("custom_pr_notes").permlevel, 8)
 

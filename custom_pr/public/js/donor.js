@@ -6,6 +6,21 @@ frappe.ui.form.on("Donor", {
 		}
 	},
 	refresh(frm) {
+		frm.toggle_display(["address_contacts", "address_html", "contact_html"], false);
+		const accounts = frm.fields_dict.custom_accounts;
+		if (accounts && !frappe.user_roles.includes("Accounts Manager")) {
+			accounts.df.cannot_add_rows = true;
+			accounts.df.cannot_delete_rows = true;
+			accounts.refresh();
+		}
+		const links = frm.dashboard.links_area;
+		if (links?.body && !links.body.hasClass("hide")) {
+			const key = "form-links-closed";
+			const previous = localStorage.getItem(key);
+			links.collapse(true);
+			if (previous === null) localStorage.removeItem(key);
+			else localStorage.setItem(key, previous);
+		}
 		const roles = ["PR Director", "PR User", "PR Manager", "PR Administrator", "PR Officer", "System Manager"];
 		if (frm.is_new() || !frappe.user.has_role(roles)) return;
 		const simplified = frappe.user.has_role("PR User") && !frappe.user.has_role([

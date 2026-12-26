@@ -82,6 +82,8 @@ def restricted(doc, user=None, ptype=None):
 
 
 def validate_access(doc, method=None):
+	if doc.doctype == "Donor":
+		check_account_rows(doc)
 	if restricted(doc, frappe.session.user, "write") is False:
 		frappe.throw(_("Access denied"), frappe.PermissionError)
 	if doc.doctype in ("PR Activity", "PR Interest"):
@@ -108,3 +110,13 @@ def protect_attachment(doc, method=None):
 def activity_permission(doc, user=None, permission_type=None, ptype=None):
 	"""Support workers still referencing the previous hook during a rolling upgrade."""
 	return restricted(doc, user, ptype or permission_type)
+
+
+def check_account_rows(doc):
+	if "Accounts Manager" in frappe.get_roles():
+		return
+	previous = doc.get_doc_before_save()
+	before = previous.get("custom_accounts") if previous else []
+	after = doc.get("custom_accounts") or []
+	if sorted(row.name or "" for row in before or []) != sorted(row.name or "" for row in after):
+		frappe.throw(_("Only Accounts Managers can add or remove donor accounts."), frappe.PermissionError)

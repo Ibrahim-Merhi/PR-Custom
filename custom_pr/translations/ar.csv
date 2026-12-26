@@ -229,3 +229,6 @@ A PR workspace already exists. Resolve the name conflict before upgrading.,تو�
 Custom PR module registration failed. Check sites/apps.txt and modules.txt.,تعذر تسجيل وحدة العلاقات العامة. تحقق من ملفي sites/apps.txt و modules.txt.
 Missing PR DocType {0}. Run bench migrate before creating donor links.,نوع المستند {0} غير موجود. نفّذ bench migrate قبل إنشاء روابط المتبرعين.
 Not scheduled,غير مجدول
+Mandoub,المندوب
+Check the suggested English spelling.,يرجى مراجعة كتابة الاسم المقترح بالإنجليزية.
+Only Accounts Managers can add or remove donor accounts.,يمكن لمديري الحسابات فقط إضافة حسابات المتبرع أو حذفها.

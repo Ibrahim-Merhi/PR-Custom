@@ -55,3 +55,5 @@ doc_events["Donation Entry"]["validate"] = [
 	"custom_pr.permissions.validate_access",
 	"custom_pr.integrations.donation_entry.validate_receipt",
 ]
+
+app_include_js = ["/assets/custom_pr/js/donor_quick_entry.js"]

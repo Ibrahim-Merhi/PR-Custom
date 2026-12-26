@@ -57,9 +57,10 @@ def profile_fields():
 
 
 def donor_layout(meta):
-	"""Leave the shared Details tab intact and group the app-owned fields after it."""
+	"""Define the shared information section and the PR profile tabs."""
 	fields = {f["fieldname"]: f.copy() for f in [*DONOR_FIELDS, *profile_fields()]}
 	# Relief Management and PR use the same Donor and the same State master.
+	yield dict(fieldname="custom_pr_information", fieldtype="Section Break", label="Information", insert_after="donor_name")
 	state = fields.pop("custom_state")
 	state.update(insert_after="donor_type", in_standard_filter=1, in_list_view=1,
 		allow_in_quick_entry=1, hidden=0, reqd=1)
@@ -130,6 +131,7 @@ def ensure_custom_fields():
 	if frappe.db.exists("DocType", "Donor"):
 		meta = frappe.get_meta("Donor")
 		create_custom_fields({"Donor": list(donor_layout(meta))}, update=True)
+		arrange_donor_details()
 	if frappe.db.exists("DocType", "Donation Entry"):
 		create_custom_fields({"Donation Entry": DONATION_FIELDS}, update=True)
 	if frappe.db.exists("DocType", "ToDo"):
@@ -217,3 +219,40 @@ def after_migrate():
 	ensure_roles()
 	ensure_custom_fields()
 	ensure_access()
+
+
+def arrange_donor_details():
+	"""Keep one shared field per value and preserve unrelated site fields."""
+	import json
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+	meta = frappe.get_meta("Donor")
+	names = [f.fieldname for f in meta.fields]
+
+	def move_after(anchor, fields):
+		if anchor not in names:
+			return
+		group = [key for key in fields if key in names]
+		for key in group:
+			names.remove(key)
+		index = names.index(anchor) + 1
+		names[index:index] = group
+
+	def set_field(key, prop, value, kind="Check"):
+		if key in names:
+			make_property_setter("Donor", key, prop, value, kind)
+
+	move_after("donor_name", ["custom_pr_information", "professional_title", "donor_type",
+		"custom_state", "column_break_5", "custom_phone_numper", "reference_name", "reference_phone"])
+	move_after("custom_english_name", ["pan_number"])
+	move_after("custom_pr_preferences", ["email"])
+	move_after("contact_html", ["custom_column_break_jets3"])
+	if "custom_accounts_section" in names:
+		mandoub = "custom_mandoub" if "custom_mandoub" in names else "custom_collector"
+		move_after("custom_accounts_section", [mandoub, "custom_accounts"])
+		set_field("custom_accounts_section", "label", "Accounts", "Data")
+		set_field(mandoub, "label", "Mandoub", "Data")
+	set_field("address_contacts", "hidden", "1")
+	set_field("custom_column_break_jets3", "hidden", "1")
+	make_property_setter("Donor", None, "field_order", json.dumps(names), "Data", for_doctype=True)
+	frappe.clear_cache(doctype="Donor")
