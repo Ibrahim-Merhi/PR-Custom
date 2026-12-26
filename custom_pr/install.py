@@ -62,7 +62,7 @@ def donor_layout(meta):
 	# Relief Management and PR use the same Donor and the same State master.
 	state = fields.pop("custom_state")
 	state.update(insert_after="donor_type", in_standard_filter=1, in_list_view=1,
-		allow_in_quick_entry=1, hidden=0)
+		allow_in_quick_entry=1, hidden=0, reqd=1)
 	yield state
 	order = [
 		("profile_tab", "Tab Break", "Donor profile"),

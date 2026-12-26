@@ -21,6 +21,7 @@ class TestPR(FrappeTestCase):
 		director = "director@pr.example.org"
 		self.assertNotIn("System Manager", frappe.get_roles(user))
 		self.assertNotIn("System Manager", frappe.get_roles(director))
+		second = frappe.get_doc(dict(doctype="State", state_name="PR Example")).insert()
 		first = frappe.get_doc(dict(doctype="State", state_name="PR First")).insert()
 		settings = frappe.get_single("PR Settings")
 		settings.append("state_access", dict(user=user, state=first.name))
@@ -30,7 +31,7 @@ class TestPR(FrappeTestCase):
 		for actor, state in [(director, "Active"), ("Administrator", "Prospect")]:
 			frappe.set_user(actor)
 			d = frappe.get_doc(dict(doctype="Donor", professional_title="Engineer", donor_name="Test "+state, donor_type="Individual",
-				email=state.lower()+"@pr.example.org", custom_state=first.name if state == "Active" else None, custom_relationship_status=state, custom_identifier=rep.name)).insert()
+				email=state.lower()+"@pr.example.org", custom_state=first.name if state == "Active" else second.name, custom_relationship_status=state, custom_identifier=rep.name)).insert()
 			donors.append(d.name)
 			self.assertEqual(get_donor_360(d.name)["profile"]["donor_name"], d.donor_name)
 		frappe.set_user(director)
@@ -98,8 +99,7 @@ class TestPR(FrappeTestCase):
 		self.assertTrue(frappe.has_permission("PR Donation Entry", "create"))
 
 		frappe.set_user("Administrator")
-		state = frappe.get_doc(dict(doctype="State", state_name="PR Example")).insert()
-		frappe.db.set_value("Donor", donors[1], "custom_state", state.name)
+		state = second
 		settings.access_basis = "State"
 		settings.append("state_access", dict(user=user, state=state.name))
 		settings.save()
@@ -168,6 +168,17 @@ class TestPR(FrappeTestCase):
 		frappe.set_user(director)
 		self.assertTrue(frappe.has_permission(mine.doctype, doc=mine))
 
+	def test_state_required_on_insert_and_update(self):
+		values = dict(doctype="Donor", donor_name="PR Required State",
+			professional_title="Engineer", email="required-state@pr.example.org")
+		with self.assertRaisesRegex(frappe.MandatoryError, "custom_state"):
+			frappe.get_doc(values.copy()).insert()
+		state = frappe.get_doc(dict(doctype="State", state_name="PR Required")).insert()
+		doc = frappe.get_doc(dict(values, custom_state=state.name)).insert()
+		doc.custom_state = None
+		with self.assertRaisesRegex(frappe.MandatoryError, "custom_state"):
+			doc.save()
+
 	def test_reports(self):
 		reports = frappe.get_all("Report", filters={"module": "Custom PR"}, pluck="name")
 		self.assertEqual(len(reports), 30)
@@ -184,9 +195,10 @@ class TestPR(FrappeTestCase):
 
 		if not frappe.get_meta("Donor").has_field("reference_name"):
 			self.skipTest("Legacy reference field absent")
+		state = frappe.get_doc(dict(doctype="State", state_name="PR Migration State")).insert()
 		ids = []
 		for idx, label in enumerate(("Example Unique", "Ambiguous", "Ambiguous")):
-			doc = frappe.get_doc(dict(doctype="Donor", donor_name=f"PR Migration {idx}",
+			doc = frappe.get_doc(dict(doctype="Donor", donor_name=f"PR Migration {idx}", custom_state=state.name,
 				professional_title="Engineer", email=f"test{idx}@pr.example.org", reference_name=label))
 			doc.insert()
 			ids.append(doc.name)
@@ -237,6 +249,7 @@ class TestPR(FrappeTestCase):
 		self.assertEqual(state.idx, meta.get_field("donor_type").idx + 1)
 		self.assertTrue(state.in_standard_filter and state.in_list_view)
 		self.assertFalse(state.hidden)
+		self.assertTrue(state.reqd)
 		self.assertEqual(tabs["custom_arabic_name"], "Donor profile")
 		self.assertEqual(tabs["custom_mobile"], "Contact and location")
 		self.assertEqual(tabs["custom_identifier"], "Relationship")
