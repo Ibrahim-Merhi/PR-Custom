@@ -286,7 +286,9 @@ class TestPR(FrappeTestCase):
 			self.assertEqual(tabs[key], "Details")
 		self.assertEqual(tabs["custom_mobile"], "Contact and location")
 		self.assertEqual(tabs["email"], "Contact and location")
-		self.assertFalse(meta.get_field("address_contacts").hidden)
+		self.assertTrue(meta.get_field("address_contacts").hidden)
+		self.assertEqual(meta.get_field("custom_contact_address").idx, meta.get_field("custom_city").idx + 1)
+		self.assertLess(meta.get_field("custom_contact_address").idx, meta.get_field("custom_pr_address_col").idx)
 		for key in ("address_contacts", "address_html", "contact_html", "custom_contact_address"):
 			self.assertEqual(tabs[key], "Contact and location")
 		mandoub = "custom_mandoub" if meta.has_field("custom_mandoub") else "custom_collector"

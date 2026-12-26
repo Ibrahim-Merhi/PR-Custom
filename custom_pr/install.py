@@ -80,8 +80,8 @@ def donor_layout(meta):
 		"mobile", "other_phones", ("contact_col", "Column Break", ""),
 		"preferred_contact_method", "preferred_language",
 		("location", "Section Break", "Location"),
-		"country", "city", ("address_col", "Column Break", ""),
-		"operation_region", "contact_address",
+		"country", "city", "contact_address", ("address_col", "Column Break", ""),
+		"operation_region",
 		("relationship_tab", "Tab Break", "Relationship"),
 		"pr_section", "relationship_status", "relationship_type", "relationship_owner",
 		("team_col", "Column Break", ""), "center", "identifier", "collector",
@@ -253,13 +253,28 @@ def arrange_donor_details():
 	set_field("custom_arabic_name", "label", "Donor Name Arabic", "Data")
 	set_field("custom_english_name", "label", "Donor Name English", "Data")
 	move_after("custom_pr_preferences", ["email"])
-	move_after("custom_contact_address", ["address_contacts", "address_html", "column_break_9", "contact_html", "custom_column_break_jets3"])
+	# Also pick up site-specific address inputs from the shared Details tab.
+	addresses = []
+	tab = None
+	for field in meta.fields:
+		if field.fieldtype == "Tab Break":
+			tab = field.fieldname
+		if tab not in (None, "custom_pr_contact_tab") or field.fieldname == "custom_contact_address":
+			continue
+		if field.fieldtype not in ("Data", "Text", "Small Text", "Long Text", "Link", "Text Editor"):
+			continue
+		label = (field.label or "").lower()
+		if "address" in field.fieldname.lower() or "address" in label or "عنوان" in label:
+			if "email" not in field.fieldname.lower() and "email" not in label and field.options != "Email":
+				addresses.append(field.fieldname)
+	move_after("custom_city", ["custom_contact_address", *addresses, "custom_pr_address_col", "custom_operation_region"])
+	move_after("custom_operation_region", ["address_contacts", "address_html", "column_break_9", "contact_html", "custom_column_break_jets3"])
 	if "custom_accounts_section" in names:
 		mandoub = "custom_mandoub" if "custom_mandoub" in names else "custom_collector"
 		move_after("custom_accounts_section", [mandoub, "custom_accounts"])
 		set_field("custom_accounts_section", "label", "Accounts", "Data")
 		set_field(mandoub, "label", "Mandoub", "Data")
-	set_field("address_contacts", "hidden", "0")
+	set_field("address_contacts", "hidden", "1")
 	set_field("custom_column_break_jets3", "hidden", "1")
 	make_property_setter("Donor", None, "field_order", json.dumps(names), "Data", for_doctype=True)
 	frappe.clear_cache(doctype="Donor")

@@ -26,7 +26,7 @@ frappe.ui.form.on("Donor", {
 		if (frm.is_new() && frm.doc.custom_arabic_name) frm.doc.donor_name = frm.doc.custom_arabic_name;
 	},
 	refresh(frm) {
-		frm.toggle_display("donor_name", false);
+		frm.toggle_display(["donor_name", "address_contacts", "address_html", "contact_html"], false);
 		frm.toggle_reqd("custom_arabic_name", frm.is_new());
 		const accounts = frm.fields_dict.custom_accounts;
 		if (accounts && !frappe.user_roles.includes("Accounts Manager")) {
