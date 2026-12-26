@@ -230,6 +230,13 @@ class TestPR(FrappeTestCase):
 				current = field.label
 			tabs[field.fieldname] = current
 		self.assertEqual(tabs["donor_name"], "Details")
+		self.assertEqual(tabs["custom_state"], "Details")
+		meta = frappe.get_meta("Donor")
+		state = meta.get_field("custom_state")
+		self.assertEqual((state.fieldtype, state.options), ("Link", "State"))
+		self.assertEqual(state.idx, meta.get_field("donor_type").idx + 1)
+		self.assertTrue(state.in_standard_filter and state.in_list_view)
+		self.assertFalse(state.hidden)
 		self.assertEqual(tabs["custom_arabic_name"], "Donor profile")
 		self.assertEqual(tabs["custom_mobile"], "Contact and location")
 		self.assertEqual(tabs["custom_identifier"], "Relationship")

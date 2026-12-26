@@ -59,6 +59,11 @@ def profile_fields():
 def donor_layout(meta):
 	"""Leave the shared Details tab intact and group the app-owned fields after it."""
 	fields = {f["fieldname"]: f.copy() for f in [*DONOR_FIELDS, *profile_fields()]}
+	# Relief Management and PR use the same Donor and the same State master.
+	state = fields.pop("custom_state")
+	state.update(insert_after="donor_type", in_standard_filter=1, in_list_view=1,
+		allow_in_quick_entry=1, hidden=0)
+	yield state
 	order = [
 		("profile_tab", "Tab Break", "Donor profile"),
 		("identity", "Section Break", "Names"),
@@ -75,7 +80,7 @@ def donor_layout(meta):
 		"mobile", "other_phones", ("contact_col", "Column Break", ""),
 		"preferred_contact_method", "preferred_language",
 		("location", "Section Break", "Location"),
-		"country", "state", "city", ("address_col", "Column Break", ""),
+		"country", "city", ("address_col", "Column Break", ""),
 		"operation_region", "contact_address",
 		("relationship_tab", "Tab Break", "Relationship"),
 		"pr_section", "relationship_status", "relationship_type", "relationship_owner",
