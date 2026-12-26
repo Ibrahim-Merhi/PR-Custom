@@ -35,6 +35,10 @@ def desktop_page(page):
 		result = {key: {"items": []} for key in (
 			"cards", "charts", "onboardings", "quick_lists", "number_cards", "custom_blocks"
 		)}
-		result["shortcuts"] = {"items": shortcuts()}
+		# Desk matches each translated block name against the returned widget label.
+		items = shortcuts()
+		for item in items:
+			item["label"] = frappe._(item["label"])
+		result["shortcuts"] = {"items": items}
 		return result
 	return desktop.get_desktop_page(page)

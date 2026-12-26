@@ -85,6 +85,16 @@ class TestPR(FrappeTestCase):
 		self.assertEqual(len(frappe.parse_json(page.content)), 2)
 		items = desktop_page(frappe.as_json(page))["shortcuts"]["items"]
 		self.assertEqual([i["link_to"] for i in items], ["Donor", "PR Donation Entry"])
+		language = frappe.local.lang
+		try:
+			frappe.local.lang = "ar"
+			blocks = frappe.parse_json(page.content)
+			labels = [frappe._(b["data"]["shortcut_name"]) for b in blocks]
+			self.assertNotEqual(labels, ["Donors", "Donation Entry"])
+			localized = desktop_page(frappe.as_json(page))["shortcuts"]["items"]
+			self.assertEqual([item["label"] for item in localized], labels)
+		finally:
+			frappe.local.lang = language
 		self.assertTrue(frappe.has_permission("PR Donation Entry", "create"))
 
 		frappe.set_user("Administrator")
