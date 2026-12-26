@@ -113,6 +113,7 @@ DONATION_FIELDS = [
 	{"fieldname": "pr_relationship_section", "label": "PR Relationship Snapshot", "fieldtype": "Section Break", "insert_after": "donor_type"},
 	{"fieldname": "pr_identifier", "label": "Identifier", "fieldtype": "Link", "options": "PR Representative", "insert_after": "pr_relationship_section", "allow_on_submit": 0, "in_standard_filter": 1},
 	{"fieldname": "pr_collector", "label": "PR Collector", "fieldtype": "Link", "options": "PR Representative", "insert_after": "pr_identifier", "allow_on_submit": 0, "in_standard_filter": 1},
+	{"fieldname": "pr_source", "label": "PR Donation Entry", "fieldtype": "Link", "options": "PR Donation Entry", "insert_after": "pr_collector", "read_only": 1, "no_copy": 1, "unique": 1, "depends_on": "eval:doc.pr_source"},
 ]
 
 TODO_FIELDS = [
@@ -157,6 +158,11 @@ def ensure_access():
 				frappe.clear_cache(doctype=dt)
 
 
+	for dt in ("Company", "Branch", "Mode of Payment"):
+		if frappe.db.exists("DocType", dt) and not frappe.db.exists("Custom DocPerm", {"parent": dt, "role": "PR User"}):
+			add_permission(dt, "PR User", ptype="select")
+			frappe.clear_cache(doctype=dt)
+
 	for role in ("PR Director", "System Manager"):
 		if not frappe.db.exists("Custom DocPerm", {"parent": "Donor", "role": role, "permlevel": 8}):
 			add_permission("Donor", role, 8)
@@ -192,7 +198,7 @@ def after_install():
 	require_pr_schema()
 	from custom_pr.patches.v1_0.migrate_donor_representatives import execute
 
-	frappe.db.set_single_value("PR Settings", "access_basis", "Relationship Status")
+	frappe.db.set_single_value("PR Settings", "access_basis", "State")
 	ensure_roles()
 	ensure_custom_fields()
 	ensure_access()
@@ -201,8 +207,8 @@ def after_install():
 
 def after_migrate():
 	require_pr_schema()
-	if not frappe.db.get_single_value("PR Settings", "access_basis"):
-		frappe.db.set_single_value("PR Settings", "access_basis", "Relationship Status")
+	if frappe.db.get_single_value("PR Settings", "access_basis") != "State":
+		frappe.db.set_single_value("PR Settings", "access_basis", "State")
 	ensure_roles()
 	ensure_custom_fields()
 	ensure_access()

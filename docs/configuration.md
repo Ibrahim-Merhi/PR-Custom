@@ -1,5 +1,5 @@
 # Configuration
 
-Choose one site-wide rule in PR Settings. Relationship Status uses custom_relationship_status with Prospect, Active, Good, At Risk and Inactive. State uses custom_state linked to Relief Management State. Each access row holds one User and its allowed value. Multiple rows grant the union of those values. Populate the new column before switching rules.
+In PR Settings, add one Donor State Access row per user and geographic State. For example, add Tripoli and Beirut on separate rows for the same person. Match the State field on the donor, not the city or relationship status. Without a matching assignment, a regular user sees nothing. On upgrade, fill in or remove old rows with blank states before saving settings. Relationship status alone no longer grants access.
 
 Verify the shared Donor Type records for Individual and Organization. Conditional fields and type cards use those exact names. Map localized legacy types before using those views. Grant the minimum necessary existing lookup access to Project, Employee, Branch and Contact. PR roles do not confer management access to those masters.

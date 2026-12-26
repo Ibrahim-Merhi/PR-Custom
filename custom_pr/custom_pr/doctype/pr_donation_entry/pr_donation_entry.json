@@ -1,0 +1,159 @@
+{
+ "doctype": "DocType",
+ "name": "PR Donation Entry",
+ "module": "Custom PR",
+ "autoname": "format:PRD-{YYYY}-{#####}",
+ "fields": [
+  {
+   "fieldname": "donor_section",
+   "label": "Donor and date",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "donor",
+   "label": "Donor",
+   "fieldtype": "Link",
+   "options": "Donor",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "donor_name",
+   "label": "Donor name",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "fetch_from": "donor.donor_name"
+  },
+  {
+   "fieldname": "date_column",
+   "label": "",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "posting_date",
+   "label": "Date",
+   "fieldtype": "Date",
+   "default": "Today",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "reference_no",
+   "label": "Receipt reference",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "payment_section",
+   "label": "Payment",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "mode_of_payment",
+   "label": "Mode of Payment",
+   "fieldtype": "Link",
+   "options": "Mode of Payment",
+   "reqd": 1
+  },
+  {
+   "fieldname": "amount_column",
+   "label": "",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "donation_amount",
+   "label": "Amount",
+   "fieldtype": "Currency",
+   "options": "currency",
+   "reqd": 1,
+   "in_list_view": 1,
+   "non_negative": 1
+  },
+  {
+   "fieldname": "currency",
+   "label": "Currency",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "location_section",
+   "label": "Location and notes",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "company",
+   "label": "Company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "custom_branch",
+   "label": "Branch",
+   "fieldtype": "Link",
+   "options": "Branch",
+   "reqd": 1
+  },
+  {
+   "fieldname": "notes_column",
+   "label": "",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "remarks",
+   "label": "Notes",
+   "fieldtype": "Small Text"
+  }
+ ],
+ "field_order": [
+  "donor_section",
+  "donor",
+  "donor_name",
+  "date_column",
+  "posting_date",
+  "reference_no",
+  "payment_section",
+  "mode_of_payment",
+  "amount_column",
+  "donation_amount",
+  "currency",
+  "location_section",
+  "company",
+  "custom_branch",
+  "notes_column",
+  "remarks"
+ ],
+ "permissions": [
+  {
+   "role": "PR User",
+   "read": 1,
+   "create": 1,
+   "if_owner": 1,
+   "write": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "create": 0
+  },
+  {
+   "role": "Finance Officer",
+   "read": 1,
+   "create": 0
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "PR Director",
+   "read": 1,
+   "create": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "allow_rename": 0
+}

@@ -24,14 +24,16 @@
    "label": "Relationship Status",
    "fieldtype": "Select",
    "options": "\nProspect\nActive\nGood\nAt Risk\nInactive",
-   "in_list_view": 1
+   "in_list_view": 0,
+   "hidden": 1
   },
   {
    "fieldname": "state",
    "label": "State",
    "fieldtype": "Link",
    "options": "State",
-   "in_list_view": 1
+   "in_list_view": 1,
+   "reqd": 1
   }
  ]
 }

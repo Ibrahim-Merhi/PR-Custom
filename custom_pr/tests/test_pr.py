@@ -21,15 +21,16 @@ class TestPR(FrappeTestCase):
 		director = "director@pr.example.org"
 		self.assertNotIn("System Manager", frappe.get_roles(user))
 		self.assertNotIn("System Manager", frappe.get_roles(director))
+		first = frappe.get_doc(dict(doctype="State", state_name="PR First")).insert()
 		settings = frappe.get_single("PR Settings")
-		settings.append("state_access", dict(user=user, relationship_status="Active"))
+		settings.append("state_access", dict(user=user, state=first.name))
 		settings.save()
 		rep = frappe.get_doc(dict(doctype="PR Representative", representative_name="أحمد", status="Active")).insert()
 		donors = []
 		for actor, state in [(director, "Active"), ("Administrator", "Prospect")]:
 			frappe.set_user(actor)
 			d = frappe.get_doc(dict(doctype="Donor", professional_title="Engineer", donor_name="Test "+state, donor_type="Individual",
-				email=state.lower()+"@pr.example.org", custom_relationship_status=state, custom_identifier=rep.name)).insert()
+				email=state.lower()+"@pr.example.org", custom_state=first.name if state == "Active" else None, custom_relationship_status=state, custom_identifier=rep.name)).insert()
 			donors.append(d.name)
 			self.assertEqual(get_donor_360(d.name)["profile"]["donor_name"], d.donor_name)
 		frappe.set_user(director)
@@ -79,6 +80,12 @@ class TestPR(FrappeTestCase):
 		self.assertFalse(frappe.get_list("Donor"))
 		self.assertFalse(frappe.get_list("PR Activity"))
 		self.assertFalse(frappe.get_list("PR Interest"))
+		from custom_pr.workspace import sidebar, desktop_page
+		page = next(p for p in sidebar()["pages"] if p.name == "PR")
+		self.assertEqual(len(frappe.parse_json(page.content)), 2)
+		items = desktop_page(frappe.as_json(page))["shortcuts"]["items"]
+		self.assertEqual([i["link_to"] for i in items], ["Donor", "PR Donation Entry"])
+		self.assertTrue(frappe.has_permission("PR Donation Entry", "create"))
 
 		frappe.set_user("Administrator")
 		state = frappe.get_doc(dict(doctype="State", state_name="PR Example")).insert()
@@ -90,6 +97,66 @@ class TestPR(FrappeTestCase):
 		self.assertEqual(set(donors) & set(frappe.get_list("Donor", pluck="name")), {donors[1]})
 		self.assertRaises(frappe.PermissionError, get_donor_360, donors[0])
 		self.assertEqual(get_donor_360(donors[1])["profile"]["name"], donors[1])
+		self.check_receipts(user, director, donors)
+		frappe.set_user("Administrator")
+		settings.reload()
+		settings.append("state_access", dict(user=user, state=state.name))
+		settings.append("state_access", dict(user=user, state=first.name))
+		settings.save()
+		frappe.set_user(user)
+		self.assertTrue(set(donors).issubset(frappe.get_list("Donor", pluck="name")))
+		frappe.set_user("Administrator")
+		frappe.set_user("Administrator")
+		settings.reload()
+		frappe.get_doc("User", user).add_roles("Accounts Manager")
+		settings.state_access = []
+		settings.save()
+		frappe.set_user(user)
+		self.assertTrue(set(donors).issubset(frappe.get_list("Donor", pluck="name")))
+
+	def check_receipts(self, user, director, donors):
+		frappe.set_user("Administrator")
+		for dt, values in [
+			("Company", dict(name="PR Co", company_name="PR Co", abbr="PRCO", default_currency="USD")),
+			("Branch", dict(name="PR Office", custom_company="PR Co")),
+			("Account", dict(name="PR Cash", company="PR Co", account_currency="USD")),
+			("Mode of Payment", dict(name="PR Cash", enabled=1)),
+			("Mode of Payment Account", dict(parent="PR Cash", parenttype="Mode of Payment",
+				parentfield="accounts", company="PR Co", default_account="PR Cash")),
+		]:
+			frappe.get_doc(dict(doctype=dt, **values)).db_insert()
+		def receipt(donor):
+			return frappe.get_doc(dict(doctype="PR Donation Entry", donor=donor, posting_date=today(),
+				company="PR Co", custom_branch="PR Office", mode_of_payment="PR Cash", donation_amount=10))
+
+		other = receipt(donors[1]).insert()
+		frappe.set_user(user)
+		self.assertRaises(frappe.PermissionError, receipt(donors[0]).insert)
+		mine = receipt(donors[1]).insert()
+		self.assertEqual(mine.currency, "USD")
+		self.assertEqual(mine.owner, user)
+		from custom_pr.integrations.donation_entry import validate_receipt
+		mapped = frappe.get_doc(dict(doctype="Donation Entry", pr_source=mine.name, donor=mine.donor,
+			company=mine.company, custom_branch=mine.custom_branch, payments=[dict(
+				mode_of_payment=mine.mode_of_payment, donation_amount=mine.donation_amount, currency=mine.currency)]))
+		validate_receipt(mapped)
+		mapped.payments[0].donation_amount = 50
+		self.assertRaises(frappe.ValidationError, validate_receipt, mapped)
+		self.assertTrue(frappe.has_permission(mine.doctype, doc=mine))
+		self.assertFalse(frappe.has_permission(other.doctype, doc=other))
+		self.assertEqual(frappe.get_list(mine.doctype, pluck="name"), [mine.name])
+		from custom_pr.permissions import restricted, donation_query
+		self.assertEqual(donation_query(), "1=0")
+		self.assertFalse(restricted(frappe._dict(doctype="Donation Entry", owner=user, donor=donors[1])))
+		frappe.set_user("Administrator")
+		current = frappe.get_single("PR Settings")
+		current.state_access = []
+		current.save()
+		frappe.set_user(user)
+		self.assertFalse(frappe.get_list(mine.doctype))
+		self.assertFalse(frappe.has_permission(mine.doctype, doc=mine))
+		frappe.set_user(director)
+		self.assertTrue(frappe.has_permission(mine.doctype, doc=mine))
 
 	def test_reports(self):
 		reports = frappe.get_all("Report", filters={"module": "Custom PR"}, pluck="name")

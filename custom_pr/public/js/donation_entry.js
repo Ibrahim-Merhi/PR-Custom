@@ -4,6 +4,14 @@ frappe.ui.form.on("Donation Entry", {
 			frm.set_query(field, () => ({filters: {status: "Active"}}));
 		}
 	},
+	refresh(frm) {
+		if (frappe.model.can_read("PR Donation Entry") && frappe.model.can_create("Donation Entry")) {
+			frm.add_custom_button(__("PR receipts"), () => frappe.set_route("List", "PR Donation Entry"));
+		}
+		if (frm.is_new() && frm.doc.pr_source) {
+			frm.set_intro(__("Review the PR receipt, select the receiving account and confirm the cost center."), "blue");
+		}
+	},
 	async donor(frm) {
 		if (!frm.is_new()) return;
 		const donor = frm.doc.donor;

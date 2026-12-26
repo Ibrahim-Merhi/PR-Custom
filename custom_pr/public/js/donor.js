@@ -8,7 +8,11 @@ frappe.ui.form.on("Donor", {
 	refresh(frm) {
 		const roles = ["PR Director", "PR User", "PR Manager", "PR Administrator", "PR Officer", "System Manager"];
 		if (frm.is_new() || !frappe.user.has_role(roles)) return;
-		for (const dt of ["PR Activity", "PR Interest", "Donation Entry"]) {
+		const simplified = frappe.user.has_role("PR User") && !frappe.user.has_role([
+			"PR Director", "PR Administrator", "PR Manager", "System Manager", "Accounts Manager", "Finance Officer"
+		]);
+		const actions = simplified ? ["PR Donation Entry"] : ["PR Activity", "PR Interest", "Donation Entry"];
+		for (const dt of actions) {
 			if (frappe.model.can_create(dt)) {
 				frm.add_custom_button(__(dt), () => frappe.new_doc(dt, {donor: frm.doc.name}), __("Create"));
 			}

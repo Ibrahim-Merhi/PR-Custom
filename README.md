@@ -5,9 +5,9 @@ The **pr-custom** repository extends the existing Frappe application **custom_pr
 ## Getting started
 
 1. Follow [Installation](docs/installation.md) or [Upgrade](docs/upgrade.md) on a staging site.
-2. Assign **PR Director** to the PR lead. Configure **PR Settings → Donor Access By**. Choose Relationship Status or State.
+2. Assign **PR Director** to the PR lead. Configure geographic states in **PR Settings → Donor State Access**.
 3. Add one row per user and allowed value in **Donor State Access**. Assign **PR User** to regular staff. An empty mapping denies access.
-4. Open Donors from the PR workspace. Use **Donor 360** on a saved donor, or create an activity, interest or authorized Donation Entry.
+4. Regular PR users see Donors and Donation Entry. Finance reviews PR Donation Entry records before creating accounting entries.
 5. Review [permissions](docs/permissions.md), [testing](docs/testing.md) and [migration](docs/migration.md) before any live rollout.
 
 The app uses the shared Non Profit Donor and standard Project. Relief Management retains its existing workflow. Accounting Custom retains responsibility for approvals, exchange rates, journals and posting. See [architecture](docs/architecture.md), [reports](docs/reports.md) and [accounting integration](docs/accounting-integration.md).

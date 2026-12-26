@@ -9,18 +9,18 @@ def _can_view_sensitive(user=None):
 	return bool(PRIVILEGED.intersection(frappe.get_roles(user)))
 
 
-def state_key():
-	return "state" if frappe.db.get_single_value("PR Settings", "access_basis") == "State" else "relationship_status"
+def regular_pr(user=None):
+	roles = set(frappe.get_roles(user or frappe.session.user))
+	return "PR User" in roles and not roles & (PRIVILEGED | {"Accounts Manager", "Finance Officer"})
 
 
 def allowed_states(user=None):
 	user = user or frappe.session.user
-	roles = set(frappe.get_roles(user))
-	if user == "Administrator" or roles & {"PR Director", "System Manager"} or "PR User" not in roles:
+	if not regular_pr(user):
 		return None
 	return set(frappe.get_all("PR State Access", filters={
 		"parent": "PR Settings", "parenttype": "PR Settings", "user": user
-	}, pluck=state_key())) - {None, ""}
+	}, pluck="state")) - {None, ""}
 
 
 def donor_query(user=None):
@@ -30,7 +30,7 @@ def donor_query(user=None):
 	if not states:
 		return "1=0"
 	values = ", ".join(frappe.db.escape(state) for state in sorted(states))
-	return f"`tabDonor`.`custom_{state_key()}` in ({values})"
+	return f"`tabDonor`.`custom_state` in ({values})"
 
 
 def linked_query(doctype, user=None):
@@ -52,7 +52,14 @@ def interest_query(user=None):
 
 
 def donation_query(user=None):
-	return linked_query("Donation Entry", user)
+	return "1=0" if regular_pr(user) else ""
+
+
+def intake_query(user=None):
+	if not regular_pr(user):
+		return ""
+	owner = frappe.db.escape(user or frappe.session.user)
+	return f"`tabPR Donation Entry`.`owner` = {owner} and " + linked_query("PR Donation Entry", user)
 
 
 def restricted(doc, user=None, ptype=None):
@@ -63,10 +70,14 @@ def restricted(doc, user=None, ptype=None):
 	states = allowed_states(user)
 	if states is None:
 		return None
+	if doc.doctype == "Donation Entry":
+		return False
+	if doc.doctype == "PR Donation Entry" and doc.owner != (user or frappe.session.user):
+		return False
 	if doc.doctype == "Donor":
-		if ptype in ("write", "create", "delete", "share") or doc.get("custom_" + state_key()) not in states:
+		if ptype in ("write", "create", "delete", "share") or doc.get("custom_state") not in states:
 			return False
-	elif not doc.donor or frappe.db.get_value("Donor", doc.donor, "custom_" + state_key()) not in states:
+	elif not doc.donor or frappe.db.get_value("Donor", doc.donor, "custom_state") not in states:
 		return False
 
 
@@ -83,14 +94,14 @@ def validate_access(doc, method=None):
 
 def check_share(doc, method=None):
 	# Frappe v15 combines explicit shares with query conditions using OR.
-	if doc.share_doctype not in ("Donor", "PR Activity", "PR Interest", "Donation Entry"):
+	if doc.share_doctype not in ("Donor", "PR Activity", "PR Interest", "Donation Entry", "PR Donation Entry"):
 		return
 	if doc.everyone or (doc.user and allowed_states(doc.user) is not None):
 		frappe.throw(_("Use PR Settings to grant donor access."), frappe.PermissionError)
 
 
 def protect_attachment(doc, method=None):
-	if doc.attached_to_doctype in ("PR Interest", "PR Activity") and not doc.is_private:
+	if doc.attached_to_doctype in ("PR Interest", "PR Activity", "PR Donation Entry") and not doc.is_private:
 		frappe.throw(_("PR attachments must be private."))
 
 

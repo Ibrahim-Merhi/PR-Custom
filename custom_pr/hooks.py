@@ -26,6 +26,7 @@ doc_events = {
 }
 
 permission_query_conditions = {
+	"PR Donation Entry": "custom_pr.permissions.intake_query",
 	"Donor": "custom_pr.permissions.donor_query",
 	"PR Activity": "custom_pr.permissions.activity_query",
 	"PR Interest": "custom_pr.permissions.interest_query",
@@ -43,4 +44,14 @@ override_doctype_dashboards = {
 
 fixtures = [
 	{"dt": "Role", "filters": [["name", "in", ["PR Director", "PR User", "PR Officer", "PR Manager", "PR Administrator"]]]},
+]
+
+override_whitelisted_methods = {
+	"frappe.desk.desktop.get_workspace_sidebar_items": "custom_pr.workspace.sidebar",
+	"frappe.desk.desktop.get_desktop_page": "custom_pr.workspace.desktop_page",
+}
+
+doc_events["Donation Entry"]["validate"] = [
+	"custom_pr.permissions.validate_access",
+	"custom_pr.integrations.donation_entry.validate_receipt",
 ]
