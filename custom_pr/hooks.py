@@ -17,6 +17,7 @@ doctype_js = {
 }
 
 doc_events = {
+	"Donor": {"before_validate": "custom_pr.donor_names.fill_names"},
 	"DocShare": {"validate": "custom_pr.permissions.check_share"},
 	"File": {"validate": "custom_pr.permissions.protect_attachment"},
 	"ToDo": {"on_update": "custom_pr.api.common.update_from_task"},
@@ -57,3 +58,4 @@ doc_events["Donation Entry"]["validate"] = [
 ]
 
 app_include_js = ["/assets/custom_pr/js/donor_quick_entry.js"]
+boot_session = "custom_pr.donor_names.boot_rules"

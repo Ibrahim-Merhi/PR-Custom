@@ -8,6 +8,6 @@ Verify the shared Donor Type records for Individual and Organization. Conditiona
 
 ## Donor creation and accounts
 
-The Desk Add Donor dialog uses the Arabic name as Donor Name and offers a locally generated English spelling. Review the spelling before saving. The six inputs are required in this dialog. State remains mandatory on the full form. The donor profile retains both spellings. The Accounts section uses the existing Mandoub field when available, otherwise it displays the PR collector as Mandoub.
+The Desk Add Donor dialog uses the Arabic name as Donor Name and offers a locally generated English spelling. Review the spelling before saving. The six inputs are required in this dialog. State remains mandatory on the full form. Details displays both spellings. The Accounts section uses the existing Mandoub field when available, otherwise it displays the PR collector as Mandoub.
 
 Only Accounts Managers with donor write permission can add or remove account rows. This also applies to automated saves under other roles, including the separate Accounting collector shortcut that attempts to append an account. Use the shared Donor form and have an Accounts Manager configure accounts.

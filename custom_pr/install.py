@@ -66,7 +66,6 @@ def donor_layout(meta):
 		allow_in_quick_entry=1, hidden=0, reqd=1)
 	yield state
 	order = [
-		("profile_tab", "Tab Break", "Donor profile"),
 		("identity", "Section Break", "Names"),
 		"arabic_name", ("names_col", "Column Break", ""), "english_name",
 		("personal", "Section Break", "Personal details"),
@@ -131,6 +130,11 @@ def ensure_custom_fields():
 	if frappe.db.exists("DocType", "Donor"):
 		meta = frappe.get_meta("Donor")
 		create_custom_fields({"Donor": list(donor_layout(meta))}, update=True)
+		# The former profile tab is layout metadata only. Keep every data field.
+		tab = frappe.db.exists("Custom Field", {"dt": "Donor", "fieldname": "custom_pr_profile_tab", "fieldtype": "Tab Break"})
+		if tab:
+			frappe.delete_doc("Custom Field", tab, ignore_permissions=True)
+			frappe.clear_cache(doctype="Donor")
 		arrange_donor_details()
 	if frappe.db.exists("DocType", "Donation Entry"):
 		create_custom_fields({"Donation Entry": DONATION_FIELDS}, update=True)
@@ -244,15 +248,18 @@ def arrange_donor_details():
 
 	move_after("donor_name", ["custom_pr_information", "professional_title", "donor_type",
 		"custom_state", "column_break_5", "custom_phone_numper", "reference_name", "reference_phone"])
-	move_after("custom_english_name", ["pan_number"])
+	move_after("donor_name", ["custom_pr_identity", "custom_arabic_name", "custom_pr_names_col", "custom_english_name"])
+	move_after("reference_phone", ["pan_number"])
+	set_field("custom_arabic_name", "label", "Donor Name Arabic", "Data")
+	set_field("custom_english_name", "label", "Donor Name English", "Data")
 	move_after("custom_pr_preferences", ["email"])
-	move_after("contact_html", ["custom_column_break_jets3"])
+	move_after("custom_contact_address", ["address_contacts", "address_html", "column_break_9", "contact_html", "custom_column_break_jets3"])
 	if "custom_accounts_section" in names:
 		mandoub = "custom_mandoub" if "custom_mandoub" in names else "custom_collector"
 		move_after("custom_accounts_section", [mandoub, "custom_accounts"])
 		set_field("custom_accounts_section", "label", "Accounts", "Data")
 		set_field(mandoub, "label", "Mandoub", "Data")
-	set_field("address_contacts", "hidden", "1")
+	set_field("address_contacts", "hidden", "0")
 	set_field("custom_column_break_jets3", "hidden", "1")
 	make_property_setter("Donor", None, "field_order", json.dumps(names), "Data", for_doctype=True)
 	frappe.clear_cache(doctype="Donor")

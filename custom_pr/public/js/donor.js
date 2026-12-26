@@ -5,8 +5,29 @@ frappe.ui.form.on("Donor", {
 			frm.set_query(key, () => ({filters: {status: "Active"}}));
 		}
 	},
+	onload(frm) {
+		frappe.pr_donor_names.fill(frm.doc);
+	},
+	custom_arabic_name(frm) {
+		const value = frm.doc.custom_arabic_name;
+		if (frm.is_new()) frm.set_value("donor_name", value);
+		if (value && !frm.doc.custom_english_name) {
+			return frm.set_value("custom_english_name", frappe.pr_donor_names.suggest(value));
+		}
+	},
+	custom_english_name(frm) {
+		const value = frm.doc.custom_english_name;
+		if (!frappe.pr_donor_names.hasArabic(value)) return;
+		if (!frm.doc.custom_arabic_name) frm.set_value("custom_arabic_name", value);
+		return frm.set_value("custom_english_name", frappe.pr_donor_names.suggest(value));
+	},
+	validate(frm) {
+		frappe.pr_donor_names.fill(frm.doc);
+		if (frm.is_new() && frm.doc.custom_arabic_name) frm.doc.donor_name = frm.doc.custom_arabic_name;
+	},
 	refresh(frm) {
-		frm.toggle_display(["address_contacts", "address_html", "contact_html"], false);
+		frm.toggle_display("donor_name", false);
+		frm.toggle_reqd("custom_arabic_name", frm.is_new());
 		const accounts = frm.fields_dict.custom_accounts;
 		if (accounts && !frappe.user_roles.includes("Accounts Manager")) {
 			accounts.df.cannot_add_rows = true;
@@ -69,7 +90,7 @@ async function show_pr_profile(donor) {
 	const date = value => value ? frappe.datetime.str_to_user(value) : "—";
 	const tag = (parent, css, text) => $("<div>").addClass(css).text(text).appendTo(parent);
 	const head = $("<div class='identity'>").appendTo(root);
-	const name = p.donor_name || p.name;
+	const name = p.custom_english_name || p.donor_name || p.name;
 	const initials = name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
 	const portrait = tag(head, "portrait", initials).attr("aria-hidden", "true");
 	if (p.image && /^\/(private\/)?files\//.test(p.image)) {

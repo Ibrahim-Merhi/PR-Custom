@@ -18,7 +18,7 @@ def get_donor_360(donor: str, limit=20, offset=0):
 		frappe.throw(_("Access denied"), frappe.PermissionError)
 	limit, offset = min(max(cint(limit), 1), 100), max(cint(offset), 0)
 	profile = {key: doc.get(key) for key in (
-		"name", "donor_name", "donor_type", "email", "custom_arabic_name", "custom_identifier",
+		"name", "donor_name", "donor_type", "email", "custom_arabic_name", "custom_english_name", "custom_identifier",
 		"custom_collector", "custom_relationship_status", "custom_relationship_owner", "custom_center",
 		"custom_mobile", "custom_phone_numper", "image", "professional_title",
 		"custom_first_relationship_date", "custom_relationship_type", "custom_city", "custom_country",

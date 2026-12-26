@@ -1,24 +1,7 @@
 (() => {
 	// Arabic names generally omit short vowels. Keep suggestions editable.
-	const names = {
-		محمد: "Mohammad", محمود: "Mahmoud", احمد: "Ahmad", ابراهيم: "Ibrahim",
-		علي: "Ali", حسن: "Hassan", حسين: "Hussein", خالد: "Khaled", عمر: "Omar",
-		يوسف: "Youssef", عبدالله: "Abdullah", عبد: "Abdel", الله: "Allah",
-		الرحمن: "Rahman", عبدالعزيز: "Abdulaziz", عبدالسلام: "Abdulsalam",
-		عبدالرحمن: "Abdulrahman", خليل: "Khalil", سعيد: "Saeed", طارق: "Tarek",
-		مصطفي: "Mustafa", اسماعيل: "Ismail", كريم: "Karim", سامي: "Sami",
-		سليم: "Salim", ناصر: "Nasser", فادي: "Fadi", مرعي: "Merhi",
-		فاطمة: "Fatima", مريم: "Mariam", سارة: "Sara", ليلي: "Layla",
-		لينا: "Lina", نور: "Nour", زينب: "Zainab", هبة: "Hiba", امل: "Amal",
-		رنا: "Rana", هدي: "Huda", عائشة: "Aisha", خديجة: "Khadija",
-	};
-	const letters = {
-		ا:"a", ب:"b", ت:"t", ث:"th", ج:"j", ح:"h", خ:"kh", د:"d", ذ:"dh", ر:"r",
-		ز:"z", س:"s", ش:"sh", ص:"s", ض:"d", ط:"t", ظ:"z", ع:"a", غ:"gh",
-		ف:"f", ق:"q", ك:"k", ل:"l", م:"m", ن:"n", ه:"h", و:"ou", ي:"i",
-		ة:"a", ء:"'", ئ:"i", ؤ:"u", پ:"p", ڤ:"v", چ:"ch", گ:"g",
-	};
 	function suggest(value) {
+		const {names, letters} = frappe.boot.pr_name_rules;
 		return value.trim().replace(/[ـً-ٰٟ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي")
 			.replace(/[ء-يپڤچگ]+/g, word => {
 				if (names[word]) return names[word];
@@ -26,6 +9,22 @@
 				return latin.charAt(0).toUpperCase() + latin.slice(1);
 			});
 	}
+
+	frappe.pr_donor_names = {
+		suggest,
+		hasArabic: value => /[ء-يپڤچگ]/.test(value || ""),
+		fill(doc) {
+			const original = (doc.donor_name || "").trim();
+			const english = (doc.custom_english_name || "").trim();
+			if (!doc.custom_arabic_name) {
+				if (this.hasArabic(original)) doc.custom_arabic_name = original;
+				else if (this.hasArabic(english)) doc.custom_arabic_name = english;
+			}
+			if (!english || this.hasArabic(english)) {
+				doc.custom_english_name = suggest(english || original || doc.custom_arabic_name || "");
+			}
+		}
+	};
 
 	frappe.ui.form.DonorQuickEntryForm = class extends frappe.ui.form.QuickEntryForm {
 		is_quick_entry() {
@@ -62,13 +61,22 @@
 				last = suggest(arabic.val());
 				english.val(last);
 			};
+			english.on("change blur", () => {
+				if (!frappe.pr_donor_names.hasArabic(english.val())) return;
+				if (!arabic.val()) arabic.val(english.val());
+				english.val(suggest(english.val()));
+			});
 			arabic.on("input change", update);
-			if (!arabic.val() && this.doc.donor_name) arabic.val(this.doc.donor_name);
+			if (this.doc.donor_name) {
+				const target = frappe.pr_donor_names.hasArabic(this.doc.donor_name) ? arabic : english;
+				if (!target.val()) target.val(this.doc.donor_name);
+			}
 			update();
 		}
 
 		update_doc() {
 			const doc = super.update_doc();
+			frappe.pr_donor_names.fill(doc);
 			if (doc.__islocal && doc.custom_arabic_name) doc.donor_name = doc.custom_arabic_name.trim();
 			return doc;
 		}

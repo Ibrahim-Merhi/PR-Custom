@@ -179,6 +179,20 @@ class TestPR(FrappeTestCase):
 		with self.assertRaisesRegex(frappe.MandatoryError, "custom_state"):
 			doc.save()
 
+	def test_legacy_donor_names(self):
+		from custom_pr.donor_names import fill_names
+		for original, arabic, english, expected in [
+			("أحمد حسن", None, None, "Ahmad Hassan"),
+			("Layla Hassan", None, "", "Layla Hassan"),
+			("أحمد حسن", "أحمد حسن", "Ahmed Hassan", "Ahmed Hassan"),
+			("أحمد حسن", None, "أحمد حسن", "Ahmad Hassan"),
+			("أحمد حسن", None, "Ahmed حسن", "Ahmed Hassan"),
+		]:
+			doc = frappe._dict(donor_name=original, custom_arabic_name=arabic, custom_english_name=english)
+			fill_names(doc)
+			self.assertEqual(doc.custom_english_name, expected)
+			self.assertEqual(doc.donor_name, original)
+
 	def test_account_membership(self):
 		from unittest.mock import patch
 		from custom_pr.permissions import check_account_rows
@@ -267,10 +281,14 @@ class TestPR(FrappeTestCase):
 		self.assertTrue(state.in_standard_filter and state.in_list_view)
 		self.assertFalse(state.hidden)
 		self.assertTrue(state.reqd)
-		self.assertEqual(tabs["custom_arabic_name"], "Donor profile")
+		self.assertNotIn("Donor profile", tabs.values())
+		for key in ("custom_arabic_name", "custom_english_name", "custom_birth_date", "custom_industry"):
+			self.assertEqual(tabs[key], "Details")
 		self.assertEqual(tabs["custom_mobile"], "Contact and location")
 		self.assertEqual(tabs["email"], "Contact and location")
-		self.assertTrue(meta.get_field("address_contacts").hidden)
+		self.assertFalse(meta.get_field("address_contacts").hidden)
+		for key in ("address_contacts", "address_html", "contact_html", "custom_contact_address"):
+			self.assertEqual(tabs[key], "Contact and location")
 		mandoub = "custom_mandoub" if meta.has_field("custom_mandoub") else "custom_collector"
 		self.assertEqual(meta.get_field("custom_accounts").idx, meta.get_field(mandoub).idx + 1)
 		self.assertLess(meta.get_field("reference_phone").idx, meta.get_field("custom_accounts_section").idx)
