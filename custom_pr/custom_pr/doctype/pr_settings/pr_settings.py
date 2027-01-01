@@ -5,6 +5,8 @@ from frappe.model.document import Document
 
 class PRSettings(Document):
 	def validate(self):
+		from custom_pr.anonymous import validate_mappings
+		validate_mappings(self.anonymous_accounts or [])
 		self.access_basis = "State"
 		seen = set()
 		for row in self.state_access:

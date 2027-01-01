@@ -23,7 +23,19 @@ def sidebar():
 					dict(id=f"pr-{i}", type="shortcut", data=dict(shortcut_name=item["label"], col=6))
 					for i, item in enumerate(shortcuts())
 				])
+	if frappe.has_permission("PR Donation Entry", "create"):
+		for page in result["pages"]:
+			if page.public and extra_shortcut(page.name):
+				blocks = json.loads(page.content or "[]")
+				if not any(b.get("id") == "pr-receipts" for b in blocks):
+					blocks.insert(0, dict(id="pr-receipts", type="shortcut",
+						data=dict(shortcut_name="Donation Entry", col=3)))
+					page.content = json.dumps(blocks)
 	return result
+
+
+def extra_shortcut(name):
+	return name == "Relief Management" or (name == "PR" and not regular_pr())
 
 
 @frappe.whitelist()
@@ -41,4 +53,9 @@ def desktop_page(page):
 			item["label"] = frappe._(item["label"])
 		result["shortcuts"] = {"items": items}
 		return result
-	return desktop.get_desktop_page(page)
+	result = desktop.get_desktop_page(page)
+	if result and extra_shortcut(frappe.parse_json(page).get("name")) and frappe.has_permission("PR Donation Entry", "create"):
+		item = shortcuts()[1]
+		item["label"] = frappe._(item["label"])
+		result["shortcuts"]["items"].insert(0, item)
+	return result

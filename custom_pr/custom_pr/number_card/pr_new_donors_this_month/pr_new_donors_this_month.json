@@ -8,5 +8,5 @@
  "module": "Custom PR",
  "function": "Count",
  "type": "Document Type",
- "filters_json": "[[\"Donor\", \"creation\", \"Timespan\", \"this month\", false]]"
+ "filters_json": "[[\"Donor\", \"creation\", \"Timespan\", \"this month\", false], [\"Donor\", \"custom_pr_collection\", \"is\", \"not set\", false]]"
 }

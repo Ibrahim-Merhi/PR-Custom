@@ -14,15 +14,18 @@
    "label": "Donor",
    "fieldtype": "Link",
    "options": "Donor",
-   "reqd": 1,
-   "in_list_view": 1
+   "reqd": 0,
+   "in_list_view": 1,
+   "depends_on": "eval:!doc.donation_type || doc.donation_type=='Named Donor'",
+   "mandatory_depends_on": "eval:doc.donation_type=='Named Donor'",
+   "print_hide": 1
   },
   {
    "fieldname": "donor_name",
-   "label": "Donor name",
+   "label": "Receipt Name",
    "fieldtype": "Data",
    "read_only": 1,
-   "fetch_from": "donor.donor_name"
+   "fetch_from": null
   },
   {
    "fieldname": "date_column",
@@ -101,16 +104,94 @@
   {
    "fieldname": "remarks",
    "label": "Notes",
-   "fieldtype": "Small Text"
+   "fieldtype": "Small Text",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "donation_type",
+   "label": "Donation Type",
+   "fieldtype": "Select",
+   "options": "Named Donor\nفاعل خير\nفاعلة خير",
+   "default": "Named Donor",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "anonymous_section",
+   "label": "Anonymous donation",
+   "fieldtype": "Section Break",
+   "depends_on": "eval:doc.donation_type && doc.donation_type!='Named Donor'"
+  },
+  {
+   "fieldname": "mandoub",
+   "label": "Mandoub",
+   "fieldtype": "Link",
+   "options": "PR Representative",
+   "mandatory_depends_on": "eval:doc.donation_type && doc.donation_type!='Named Donor'",
+   "print_hide": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "state",
+   "label": "State",
+   "fieldtype": "Link",
+   "options": "State",
+   "mandatory_depends_on": "eval:doc.donation_type && doc.donation_type!='Named Donor'",
+   "print_hide": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "alias_name",
+   "label": "Alias Name",
+   "fieldtype": "Data",
+   "print_hide": 1,
+   "length": 60
+  },
+  {
+   "fieldname": "reference_column",
+   "label": "",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reference_name",
+   "label": "Reference Name",
+   "fieldtype": "Link",
+   "options": "PR Representative",
+   "print_hide": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "reference_phone",
+   "label": "Reference Phone",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "show_alias",
+   "label": "Show Alias on Receipt",
+   "fieldtype": "Check",
+   "default": "0",
+   "print_hide": 1
   }
  ],
  "field_order": [
   "donor_section",
+  "donation_type",
   "donor",
   "donor_name",
   "date_column",
   "posting_date",
   "reference_no",
+  "anonymous_section",
+  "mandoub",
+  "state",
+  "alias_name",
+  "reference_column",
+  "reference_name",
+  "reference_phone",
+  "show_alias",
   "payment_section",
   "mode_of_payment",
   "amount_column",

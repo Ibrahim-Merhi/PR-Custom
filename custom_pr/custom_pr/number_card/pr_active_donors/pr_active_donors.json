@@ -8,5 +8,5 @@
  "module": "Custom PR",
  "function": "Count",
  "type": "Document Type",
- "filters_json": "[[\"Donor\", \"custom_relationship_status\", \"=\", \"Active\", false]]"
+ "filters_json": "[[\"Donor\", \"custom_relationship_status\", \"=\", \"Active\", false], [\"Donor\", \"custom_pr_collection\", \"is\", \"not set\", false]]"
 }

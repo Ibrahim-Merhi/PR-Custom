@@ -1,0 +1,47 @@
+{
+ "doctype": "DocType",
+ "name": "PR Anonymous Account",
+ "module": "Custom PR",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "company",
+  "state",
+  "donation_type",
+  "donor"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "label": "Company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "state",
+   "label": "State",
+   "fieldtype": "Link",
+   "options": "State",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "donation_type",
+   "label": "Donation Type",
+   "fieldtype": "Select",
+   "options": "فاعل خير\nفاعلة خير",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "donor",
+   "label": "Shared Donor",
+   "fieldtype": "Link",
+   "options": "Donor",
+   "reqd": 1,
+   "in_list_view": 1
+  }
+ ]
+}

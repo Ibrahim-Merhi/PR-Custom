@@ -29,7 +29,7 @@ def expand(rows, child, fields):
 def donations(filters):
 	if not financial_access():
 		return []
-	rows = records("Donation Entry", "name posting_date donor donor_type pr_identifier pr_collector project custom_branch company approval_status", {**filters, "docstatus": 1})
+	rows = records("Donation Entry", "name posting_date donor donor_type pr_identifier pr_collector project custom_branch company approval_status pr_receipt_state", {**filters, "docstatus": 1})
 	for r in rows:
 		r.update(identifier=r.pr_identifier, collector=r.pr_collector, center=r.custom_branch, date=r.posting_date)
 	return expand(rows, "Donation Payment Detail", "currency donation_amount mode_of_payment cost_center")
@@ -45,7 +45,8 @@ def operations(dt, filters):
 
 
 def directory():
-	rows = records("Donor", "name donor_name donor_type email custom_mobile custom_arabic_name custom_identifier custom_collector custom_center custom_relationship_owner custom_relationship_status")
+	rows = records("Donor", "name donor_name donor_type email custom_mobile custom_arabic_name custom_identifier custom_collector custom_center custom_relationship_owner custom_relationship_status custom_pr_collection")
+	rows = [r for r in rows if not r.custom_pr_collection]
 	for r in rows:
 		r.update(donor=r.name, identifier=r.custom_identifier, collector=r.custom_collector, center=r.custom_center)
 	return rows
@@ -94,7 +95,7 @@ def aggregate(rows, keys, amount=False):
 
 def matches(row, f):
 	for key in ("donor", "donor_type", "identifier", "collector", "project", "priority", "currency", "company",
-			"mode_of_payment", "cost_center", "center", "activity_type", "done_by", "status", "follow_up_status"):
+			"mode_of_payment", "cost_center", "pr_receipt_state", "center", "activity_type", "done_by", "status", "follow_up_status"):
 		if f.get(key) and row.get(key) != f[key]:
 			return False
 	return (not f.from_date or row.date >= getdate(f.from_date)) and (not f.to_date or row.date <= getdate(f.to_date))
@@ -157,7 +158,7 @@ def execute_view(kind, group, filters=None):
 		keys = "source name date donor follow_up_assigned_to follow_up_status"
 	elif kind == "donation":
 		rows = donations({})
-		keys = "name date donor donor_type identifier collector project center cost_center company mode_of_payment currency donation_amount"
+		keys = "name date donor donor_type identifier collector pr_receipt_state project center cost_center company mode_of_payment currency donation_amount"
 	elif kind == "activity":
 		rows = operations("PR Activity", {"status": ["!=", "Cancelled"]})
 		if group in ("Individual", "Organization"):
@@ -206,12 +207,14 @@ def execute_view(kind, group, filters=None):
 
 
 def columns(keys, kind=None):
-	links = {"donor": "Donor", "project": "Project", "center": "Branch", "done_by": "Employee", "representative": "PR Representative",
+	links = {"pr_receipt_state": "State", "donor": "Donor", "project": "Project", "center": "Branch", "done_by": "Employee", "representative": "PR Representative",
 		"follow_up_assigned_to": "User", "custom_relationship_owner": "User", "company": "Company", "cost_center": "Cost Center",
 		"name": {"donation": "Donation Entry", "activity": "PR Activity", "interest": "PR Interest", "follow": "source"}.get(kind)}
 	result = []
 	for key in keys.split():
 		label = key.removeprefix("custom_").replace("_", " ").title()
+		if kind == "donation":
+			label = {"collector": "Mandoub", "identifier": "Reference Name", "pr_receipt_state": "State"}.get(key, label)
 		t = "Data"
 		if key in links:
 			t = "Dynamic Link" if links[key] == "source" else "Link"

@@ -20,6 +20,9 @@ def validate_receipt(doc, method=None):
 		receipt.check_permission("read")
 	if any(doc.get(k) != receipt.get(k) for k in ("company", "custom_branch", "donor")):
 		frappe.throw(_("Company, branch and donor must match the PR receipt."))
+	from custom_pr.anonymous import TYPES, apply_attribution
+	if receipt.donation_type in TYPES:
+		apply_attribution(doc, receipt)
 	if len(doc.payments) != 1 or any(
 		doc.payments[0].get(k) != receipt.get(k) for k in ("mode_of_payment", "currency")
 	) or flt(doc.payments[0].donation_amount) != flt(receipt.donation_amount):

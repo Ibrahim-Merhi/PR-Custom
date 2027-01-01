@@ -83,6 +83,14 @@ def restricted(doc, user=None, ptype=None):
 
 def validate_access(doc, method=None):
 	if doc.doctype == "Donor":
+		previous = doc.get_doc_before_save()
+		kind = doc.get("custom_pr_collection")
+		if doc.is_new() and kind and not doc.flags.creating_shared_donor:
+			frappe.throw(_("Create shared donors from PR Settings."), frappe.PermissionError)
+		if previous and (previous.get("custom_pr_collection") or kind):
+			if previous.get("custom_pr_collection") != kind or previous.custom_state != doc.custom_state:
+				frappe.throw(_("The shared donor type and state cannot change."))
+			frappe.only_for("Accounts Manager")
 		check_account_rows(doc)
 	if restricted(doc, frappe.session.user, "write") is False:
 		frappe.throw(_("Access denied"), frappe.PermissionError)

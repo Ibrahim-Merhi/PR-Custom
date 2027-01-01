@@ -22,6 +22,7 @@ doc_events = {
 	"File": {"validate": "custom_pr.permissions.protect_attachment"},
 	"ToDo": {"on_update": "custom_pr.api.common.update_from_task"},
 	"Donation Entry": {
+		"before_print": "custom_pr.anonymous.before_print",
 		"before_validate": "custom_pr.integrations.donation_entry.apply_representative_defaults",
 	},
 }

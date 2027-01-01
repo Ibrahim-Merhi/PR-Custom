@@ -4,6 +4,8 @@ from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 
 DONOR_FIELDS = [
+	{"fieldname": "custom_pr_collection", "label": "Shared anonymous donor", "fieldtype": "Select",
+		"options": "\nفاعل خير\nفاعلة خير", "read_only": 1, "no_copy": 1, "hidden": 1},
 	{"fieldname": "custom_pr_section", "label": "PR Relationship", "fieldtype": "Section Break", "insert_after": "contact_html"},
 	{"fieldname": "custom_arabic_name", "label": "Arabic Name", "fieldtype": "Data", "insert_after": "custom_pr_section", "translatable": 1},
 	{"fieldname": "custom_identifier", "label": "Identifier", "fieldtype": "Link", "options": "PR Representative", "insert_after": "custom_arabic_name", "in_standard_filter": 1},
@@ -90,7 +92,7 @@ def donor_layout(meta):
 		"first_relationship_date", ("activity_col", "Column Break", ""), "last_activity_date",
 		("next_col", "Column Break", ""), "next_follow_up_date",
 		("notes_section", "Section Break", "Notes"), "pr_notes", "legacy_description",
-		"legacy_center_code", "legacy_code",
+		"legacy_center_code", "legacy_code", "pr_collection",
 	]
 	previous = next((key for key in ("custom_mandoub", "reference_phone", "custom_accounts", "contact_html") if meta.has_field(key)), "email")
 	for item in order:
@@ -119,6 +121,8 @@ DONATION_FIELDS = [
 	{"fieldname": "pr_relationship_section", "label": "PR Relationship Snapshot", "fieldtype": "Section Break", "insert_after": "donor_type"},
 	{"fieldname": "pr_identifier", "label": "Identifier", "fieldtype": "Link", "options": "PR Representative", "insert_after": "pr_relationship_section", "allow_on_submit": 0, "in_standard_filter": 1},
 	{"fieldname": "pr_collector", "label": "PR Collector", "fieldtype": "Link", "options": "PR Representative", "insert_after": "pr_identifier", "allow_on_submit": 0, "in_standard_filter": 1},
+	{"fieldname": "pr_receipt_state", "label": "State", "fieldtype": "Link", "options": "State",
+		"insert_after": "pr_collector", "read_only": 1, "no_copy": 1, "print_hide": 1, "depends_on": "eval:doc.pr_receipt_state"},
 	{"fieldname": "pr_source", "label": "PR Donation Entry", "fieldtype": "Link", "options": "PR Donation Entry", "insert_after": "pr_collector", "read_only": 1, "no_copy": 1, "unique": 1, "depends_on": "eval:doc.pr_source"},
 ]
 

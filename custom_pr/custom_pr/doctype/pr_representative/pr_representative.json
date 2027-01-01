@@ -10,6 +10,9 @@
   "representative_name",
   "english_name",
   "arabic_name",
+  "contact_column",
+  "state",
+  "phone_number",
   "status",
   "legacy_code"
  ],
@@ -50,6 +53,23 @@
    "fieldtype": "Data",
    "hidden": 1,
    "unique": 1
+  },
+  {
+   "fieldname": "contact_column",
+   "label": "",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "state",
+   "label": "State",
+   "fieldtype": "Link",
+   "options": "State",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "phone_number",
+   "label": "Phone Number",
+   "fieldtype": "Data"
   }
  ],
  "permissions": [
@@ -100,5 +120,6 @@
    "import": 1
   }
  ],
- "search_fields": "representative_name,english_name,arabic_name"
+ "search_fields": "representative_name,english_name,arabic_name",
+ "show_title_field_in_link": 1
 }

@@ -234,3 +234,15 @@ Check the suggested English spelling.,يرجى مراجعة كتابة الاس�
 Only Accounts Managers can add or remove donor accounts.,يمكن لمديري الحسابات فقط إضافة حسابات المتبرع أو حذفها.
 Donor Name Arabic,اسم المتبرع بالعربية
 Donor Name English,اسم المتبرع بالإنجليزية
+Donation Type,نوع التبرع
+Named Donor,متبرع بالاسم
+Receipt Name,الاسم على الإيصال
+Alias Name,الاسم الرمزي
+Show Alias on Receipt,إظهار الاسم الرمزي على الإيصال
+Reference Name,اسم المعرّف
+Reference Phone,هاتف المعرّف
+Anonymous donation,تبرع مجهول الهوية
+Create shared donor,إنشاء متبرع مشترك
+Shared anonymous donors,سجلات التبرعات المجهولة المشتركة
+Shared Donor,متبرع مشترك
+Create and link,إنشاء وربط
