@@ -55,9 +55,26 @@
 			}
 			const arabic = fields.custom_arabic_name.$input;
 			const english = fields.custom_english_name.$input;
-			// Quick Entry refreshes controls from the document before checking required fields.
-			let manual = Boolean(english.val());
-			english.on("input", () => { manual = Boolean(english.val().trim()); });
+			// Save validates get_values() before update_doc(), including on Ctrl+Enter.
+			// Restore a cleared suggestion synchronously before mandatory checks.
+			const dialog = this.dialog;
+			const getValues = dialog.get_values.bind(dialog);
+			dialog.get_values = (...args) => {
+				const source = (arabic.val() || "").trim();
+				const typed = (english.val() || "").trim();
+				const value = typed || (manual && lastEdit) || suggest(source);
+				if (value) {
+					dialog.doc.custom_english_name = value;
+					fields.custom_english_name.set_input(value);
+				}
+				return getValues(...args);
+			};
+			let lastEdit = english.val();
+			let manual = Boolean(lastEdit);
+			english.on("input", () => {
+				lastEdit = english.val().trim();
+				manual = Boolean(lastEdit);
+			});
 			const update = () => {
 				if (manual) return;
 				this.dialog.set_value("custom_english_name", suggest(arabic.val()));
