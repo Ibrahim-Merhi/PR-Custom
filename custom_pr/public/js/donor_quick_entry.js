@@ -55,21 +55,25 @@
 			}
 			const arabic = fields.custom_arabic_name.$input;
 			const english = fields.custom_english_name.$input;
-			let last = "";
+			// Quick Entry refreshes controls from the document before checking required fields.
+			let manual = Boolean(english.val());
+			english.on("input", () => { manual = Boolean(english.val().trim()); });
 			const update = () => {
-				if (english.val() && english.val() !== last) return;
-				last = suggest(arabic.val());
-				english.val(last);
+				if (manual) return;
+				this.dialog.set_value("custom_english_name", suggest(arabic.val()));
 			};
 			english.on("change blur", () => {
 				if (!frappe.pr_donor_names.hasArabic(english.val())) return;
-				if (!arabic.val()) arabic.val(english.val());
-				english.val(suggest(english.val()));
+				const value = english.val();
+				if (!arabic.val()) this.dialog.set_value("custom_arabic_name", value);
+				this.dialog.set_value("custom_english_name", suggest(value));
 			});
 			arabic.on("input change", update);
 			if (this.doc.donor_name) {
-				const target = frappe.pr_donor_names.hasArabic(this.doc.donor_name) ? arabic : english;
-				if (!target.val()) target.val(this.doc.donor_name);
+				const key = frappe.pr_donor_names.hasArabic(this.doc.donor_name)
+					? "custom_arabic_name" : "custom_english_name";
+				if (key === "custom_english_name") manual = true;
+				if (!this.dialog.get_value(key)) this.dialog.set_value(key, this.doc.donor_name);
 			}
 			update();
 		}
