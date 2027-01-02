@@ -34,3 +34,23 @@ class TestDonorSeries(FrappeTestCase):
 		new = frappe.get_doc(dict(doctype="Donor", donor_name="New Series Donor", custom_state=state.name,
 			professional_title="Engineer", email="series@pr.example.org")).insert()
 		self.assertEqual(new.name, "DNR-10000")
+
+	def test_default_sponsor(self):
+		from custom_pr.install import repair_default_sponsor
+		from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+		legacy = "مؤسسة نماء"
+		def reset():
+			make_property_setter("Relief Order", "default_sponsor", "default", legacy, "Text")
+			frappe.clear_cache(doctype="Relief Order")
+
+		self.addCleanup(frappe.clear_cache, doctype="Relief Order")
+		reset()
+		repair_default_sponsor()
+		self.assertFalse(frappe.get_meta("Relief Order").get_field("default_sponsor").default)
+		reset()
+		frappe.get_doc(dict(doctype="Donor", name="DNR-8891", donor_name=legacy,
+			custom_pr_previous_id=legacy)).db_insert()
+		repair_default_sponsor()
+		repair_default_sponsor()
+		self.assertEqual(frappe.get_meta("Relief Order").get_field("default_sponsor").default, "DNR-8891")

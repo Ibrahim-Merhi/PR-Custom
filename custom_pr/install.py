@@ -220,6 +220,7 @@ def after_install():
 	ensure_access()
 	execute()
 	donor_series.execute()
+	repair_default_sponsor()
 
 
 def after_migrate():
@@ -230,6 +231,7 @@ def after_migrate():
 	ensure_custom_fields()
 	ensure_access()
 	donor_series.configure()
+	repair_default_sponsor()
 
 
 def arrange_donor_details():
@@ -285,3 +287,21 @@ def arrange_donor_details():
 	set_field("custom_column_break_jets3", "hidden", "1")
 	make_property_setter("Donor", None, "field_order", json.dumps(names), "Data", for_doctype=True)
 	frappe.clear_cache(doctype="Donor")
+
+
+def repair_default_sponsor():
+	"""Relief's static Link default is outside the records updated by rename_doc."""
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+	if not frappe.db.exists("DocType", "Relief Order"):
+		return
+	field = frappe.get_meta("Relief Order").get_field("default_sponsor")
+	legacy = "مؤسسة نماء"
+	if not field or field.options != "Donor" or field.default != legacy:
+		return
+	if frappe.db.exists("Donor", legacy):
+		return
+	matches = frappe.get_all("Donor", filters={"custom_pr_previous_id": legacy}, pluck="name", limit=2)
+	value = matches[0] if len(matches) == 1 else ""
+	make_property_setter("Relief Order", "default_sponsor", "default", value, "Text")
+	frappe.clear_cache(doctype="Relief Order")
