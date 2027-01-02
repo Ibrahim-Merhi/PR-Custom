@@ -12,11 +12,16 @@ before_migrate = ["custom_pr.install.prepare_module_map"]
 after_migrate = ["custom_pr.install.after_migrate"]
 
 doctype_js = {
+	"Relief Order": "public/js/relief_order.js",
 	"Donor": "public/js/donor.js",
 	"Donation Entry": "public/js/donation_entry.js",
 }
 
 doc_events = {
+	"Relief Order": {
+		event: "custom_pr.integrations.relief_order.validate_review_fields"
+		for event in ("validate", "before_update_after_submit", "before_cancel")
+	},
 	"Donor": {"before_validate": "custom_pr.donor_names.fill_names"},
 	"DocShare": {"validate": "custom_pr.permissions.check_share"},
 	"File": {"validate": "custom_pr.permissions.protect_attachment"},
