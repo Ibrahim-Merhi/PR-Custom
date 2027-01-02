@@ -7,9 +7,9 @@ from custom_pr.integrations.relief_order import REVIEW_FIELDS, validate_review_f
 
 
 class TestReliefOrder(TestCase):
-	def check_edit(self, role, state, field, allowed, target=None, value="revised"):
-		previous = frappe._dict(workflow_state=state, **{field: "original"}) if state else None
-		doc = frappe._dict(workflow_state=target or state, **{field: value})
+	def check_edit(self, role, state, field, allowed, target=None, value="revised", old="original", status=0):
+		previous = frappe._dict(workflow_state=state, docstatus=status, **{field: old}) if state else None
+		doc = frappe._dict(workflow_state=target or state, docstatus=status, **{field: value})
 		doc.get_doc_before_save = lambda: previous
 		doc.meta = Mock(get_label=lambda name: name)
 		with (
@@ -45,3 +45,12 @@ class TestReliefOrder(TestCase):
 		for state in ("Waiting RC Approval", "In RC Review"):
 			self.check_edit("Relief Coordinator", state, field, True)
 			self.check_edit("Relief User", state, field, False)
+
+	def test_submitted_am_review(self):
+		field = "recommendations_am"
+		state = "In AM Review"
+		self.check_edit("Area Manager", state, field, True, old=None, status=1)
+		self.check_edit("Area Manager", state, field, True, status=1)
+		self.check_edit("Department Manager", state, field, False, old=None, status=1)
+		self.check_edit("Area Manager", state, field, False, target="In DM Review", status=1)
+		self.check_edit("Area Manager", "Approved", field, False, old=None, status=1)
