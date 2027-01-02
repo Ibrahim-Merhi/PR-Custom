@@ -7,7 +7,7 @@ frappe.ui.form.on("Relief Order", {
 			recommendations_am: ["Area Manager", "Waiting AM Approval"],
 			recommendations_dm: ["Department Manager", "Waiting DM Approval", "In DM Review"],
 			final_management_result: ["CEO", "Waiting CEO Approval", "Waiting CEO Review"],
-			order_details_for_orphan_sponsorship_call: ["Relief User", "Draft"],
+			order_details_for_orphan_sponsorship_call: ["Relief Coordinator", "Waiting RC Approval", "In RC Review"],
 		};
 		for (const [field, [role, ...states]] of Object.entries(rules)) {
 			frm.toggle_enable(field, states.includes(state) && frappe.user_roles.includes(role));

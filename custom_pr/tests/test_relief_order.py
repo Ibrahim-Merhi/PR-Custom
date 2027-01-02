@@ -38,3 +38,10 @@ class TestReliefOrder(TestCase):
 	def test_creation(self):
 		self.check_edit("Relief User", None, "order_details", True)
 		self.check_edit("Area Manager", None, "recommendations_am", False)
+
+	def test_sponsorship_call(self):
+		field = "order_details_for_orphan_sponsorship_call"
+		self.check_edit("Relief User", "Draft", field, False)
+		for state in ("Waiting RC Approval", "In RC Review"):
+			self.check_edit("Relief Coordinator", state, field, True)
+			self.check_edit("Relief User", state, field, False)
